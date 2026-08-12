@@ -37,7 +37,7 @@ export default async function AdminSubscriptionsPage() {
     <div className="flex flex-col gap-6">
       {pendingDetails.length > 0 && (
         <section className="rounded-2xl bg-white p-4 shadow-sm">
-          <h2 className="mb-3 font-bold text-ink">רכישות מנוי ממתינות לתשלום</h2>
+          <h2 className="mb-3 font-bold text-ink">רכישות מנוי ממתינות לתשלום ({pendingDetails.length})</h2>
           <div className="flex flex-col gap-2">
             {pendingDetails.map(({ payment, customer, subscriptionType }) => (
               <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-50 p-3">

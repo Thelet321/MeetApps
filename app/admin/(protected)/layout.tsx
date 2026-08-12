@@ -5,6 +5,8 @@ import { logout } from "@/lib/auth/actions";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "לוח בקרה" },
+  { href: "/admin/registrations", label: "כל ההרשמות" },
+  { href: "/admin/payments", label: "תשלומים" },
   { href: "/admin/slots", label: "מועדים" },
   { href: "/admin/services", label: "שירותים ומחירים" },
   { href: "/admin/coupons", label: "קופונים" },
