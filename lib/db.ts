@@ -1,19 +1,24 @@
 import { PrismaClient } from "@/app/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 
 declare global {
   var __prisma: PrismaClient | undefined;
 }
 
 function createPrismaClient() {
-  const adapter = new PrismaBetterSqlite3({
+  // Same adapter for local dev and production: locally this just opens the
+  // SQLite file directly (no authToken needed); in production, set
+  // DATABASE_URL to a libsql:// Turso URL and TURSO_AUTH_TOKEN — no code
+  // change needed to go from local file to Turso, only env vars.
+  const adapter = new PrismaLibSql({
     url: process.env.DATABASE_URL ?? "file:./dev.db",
+    authToken: process.env.TURSO_AUTH_TOKEN,
   });
   const client = new PrismaClient({ adapter });
 
-  // WAL mode lets reads and writes proceed concurrently; busy_timeout makes
-  // a second writer wait briefly instead of failing immediately when the
-  // booking-hold transaction (lib/bookings/holds.ts) is mid-flight.
+  // WAL mode/busy_timeout only apply to local file databases (Turso manages
+  // its own storage remotely) — swallow errors so this is a no-op against a
+  // remote libsql:// connection instead of failing client creation.
   client.$executeRawUnsafe("PRAGMA journal_mode = WAL;").catch(() => {});
   client.$executeRawUnsafe("PRAGMA busy_timeout = 5000;").catch(() => {});
 
