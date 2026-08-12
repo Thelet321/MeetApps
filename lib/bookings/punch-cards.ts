@@ -18,6 +18,12 @@ export interface CreatePunchCardIntentResult {
   category: Category;
 }
 
+/** Shared by every punch-card issuance point (webhook, manual cash sale, manual-payment confirm). */
+export function computePunchCardExpiry(issuedAt: Date, validityDays: number | null): Date | null {
+  if (validityDays == null) return null;
+  return new Date(issuedAt.getTime() + validityDays * 24 * 60 * 60 * 1000);
+}
+
 /**
  * Punch-card purchases don't reserve any scarce resource (unlike a time
  * slot), so unlike createBookingHold there's nothing to hold — we only need

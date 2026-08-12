@@ -83,11 +83,19 @@ export async function createBookingHold(input: CreateBookingInput): Promise<Crea
       });
       if (
         !punchCard ||
+        // Ownership check — a customer can only ever use their own punch
+        // card, never one client-submitted for someone else, since
+        // customer.id here is always derived from the authenticated
+        // session (see CreateBookingInput.customerId), not request input.
         punchCard.customerId !== customer.id ||
         punchCard.status !== "ACTIVE" ||
         punchCard.punchCardType.category !== slot.category
       ) {
         throw new BookingError("הכרטיסייה אינה תקפה עבור הזמנה זו");
+      }
+      if (punchCard.expiresAt && punchCard.expiresAt < now) {
+        await tx.punchCard.update({ where: { id: punchCard.id }, data: { status: "EXPIRED" } });
+        throw new BookingError("פג תוקף הכרטיסייה");
       }
 
       const decremented = await tx.punchCard.updateMany({

@@ -41,10 +41,25 @@ export const punchCardTypeFormSchema = z.object({
   name: z.string().trim().min(2),
   sessionCount: z.coerce.number().int().positive(),
   priceShekels: z.coerce.number().positive(),
+  validityDays: z.coerce.number().int().positive().optional().or(z.literal("").transform(() => undefined)),
+});
+
+export const subscriptionTypeFormSchema = z.object({
+  category: categorySchema,
+  name: z.string().trim().min(2),
+  sessionsPerWeek: z.coerce.number().int().positive(),
+  durationDays: z.coerce.number().int().positive(),
+  priceShekels: z.coerce.number().positive(),
 });
 
 export const issuePunchCardFormSchema = z.object({
   punchCardTypeId: z.string().min(1),
+  customerName: z.string().trim().min(2),
+  customerPhone: z.string().trim().regex(/^0\d{8,9}$/),
+});
+
+export const issueSubscriptionFormSchema = z.object({
+  subscriptionTypeId: z.string().min(1),
   customerName: z.string().trim().min(2),
   customerPhone: z.string().trim().regex(/^0\d{8,9}$/),
 });

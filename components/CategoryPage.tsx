@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getServices, getSlotsInRange, getPunchCardTypes } from "@/lib/catalog";
+import { getServices, getSlotsInRange, getPunchCardTypes, getSubscriptionTypes } from "@/lib/catalog";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WeekCalendar } from "@/components/WeekCalendar";
 import { PriceTag } from "@/components/PriceTag";
@@ -21,10 +21,11 @@ export async function CategoryPage({ category, weekParam }: { category: Category
   const rangeStart = localDateToUtcMidnight(weekStart);
   const rangeEnd = localDateToUtcMidnight(shiftWeeks(weekStart, 1));
 
-  const [services, viewerCustomerId, punchCardTypes] = await Promise.all([
+  const [services, viewerCustomerId, punchCardTypes, subscriptionTypes] = await Promise.all([
     getServices(category),
     getLoggedInCustomerId(),
     getPunchCardTypes(category),
+    getSubscriptionTypes(category),
   ]);
   const slots = await getSlotsInRange(category, rangeStart, rangeEnd, viewerCustomerId ?? undefined);
 
@@ -63,6 +64,33 @@ export async function CategoryPage({ category, weekParam }: { category: Category
                   <PriceTag agorot={card.priceAgorot} className="text-ink" />
                   <Link
                     href={`/punch-cards/${categorySlug[category]}?type=${card.id}`}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${punchCardButtonTheme[category]}`}
+                  >
+                    רכישה
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {subscriptionTypes.length > 0 && (
+        <section className="rounded-2xl bg-white/70 p-4">
+          <h2 className="mb-2 text-lg font-bold text-ink">חוגים קבועים</h2>
+          <ul className="flex flex-col gap-2">
+            {subscriptionTypes.map((sub) => (
+              <li key={sub.id} className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-ink">{sub.name}</p>
+                  <p className="text-xs text-ink-muted">
+                    {sub.sessionsPerWeek}× בשבוע · {sub.durationDays} ימים
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <PriceTag agorot={sub.priceAgorot} className="text-ink" />
+                  <Link
+                    href={`/subscriptions/${categorySlug[category]}?type=${sub.id}`}
                     className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${punchCardButtonTheme[category]}`}
                   >
                     רכישה

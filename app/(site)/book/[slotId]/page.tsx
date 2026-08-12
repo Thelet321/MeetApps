@@ -17,7 +17,12 @@ export default async function BookSlotPage({ params }: { params: Promise<{ slotI
   if (!slot || slot.status !== "OPEN") notFound();
 
   const punchCards = await prisma.punchCard.findMany({
-    where: { customerId, status: "ACTIVE", punchCardType: { category: slot.category } },
+    where: {
+      customerId,
+      status: "ACTIVE",
+      punchCardType: { category: slot.category },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    },
     include: { punchCardType: true },
     orderBy: { issuedAt: "asc" },
   });

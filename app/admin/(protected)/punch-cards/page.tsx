@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
+import { formatHebrewDate } from "@/lib/time";
 import { issuePunchCard, confirmPendingPunchCardPayment } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +79,10 @@ export default async function AdminPunchCardsPage() {
                 <p className="font-medium text-ink">
                   {card.customer.name} <span className="ltr-field text-xs text-ink-muted">{card.customer.phone}</span>
                 </p>
-                <p className="text-sm text-ink-muted">{card.punchCardType.name}</p>
+                <p className="text-sm text-ink-muted">
+                  {card.punchCardType.name}
+                  {card.status === "ACTIVE" && card.expiresAt && ` · בתוקף עד ${formatHebrewDate(card.expiresAt)}`}
+                </p>
               </div>
               <span className="text-sm font-semibold text-ink">
                 {card.remainingSessions}/{card.totalSessions}

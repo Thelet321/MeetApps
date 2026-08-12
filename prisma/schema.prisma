@@ -51,6 +51,12 @@ enum PunchCardStatus {
   CANCELLED
 }
 
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
 enum PaymentProviderName {
   MOCK
   GROW
@@ -106,22 +112,23 @@ model TimeSlot {
 }
 
 model Customer {
-  id           String      @id @default(cuid())
-  name         String
-  phone        String      @unique
+  id            String         @id @default(cuid())
+  name          String
+  phone         String         @unique
   // Nullable at the DB level (a walk-in customer the owner adds from /admin
   // may not have one yet), but required by the signup form — see
   // lib/validation/auth.ts — since email is the login identifier.
-  email        String?     @unique
+  email         String?        @unique
   // Nullable: a customer can still be created without ever signing up
   // online (e.g. the owner records a walk-in cash sale from /admin). If they
   // later sign up with the same phone number, that account is "claimed" —
   // see app/(site)/login/actions.ts — rather than creating a duplicate.
-  passwordHash String?
-  googleId     String?     @unique
-  createdAt    DateTime    @default(now())
-  bookings     Booking[]
-  punchCards   PunchCard[]
+  passwordHash  String?
+  googleId      String?        @unique
+  createdAt     DateTime       @default(now())
+  bookings      Booking[]
+  punchCards    PunchCard[]
+  subscriptions Subscription[]
 }
 
 model Booking {
@@ -150,19 +157,20 @@ model Booking {
 }
 
 model Coupon {
-  id                  String       @id @default(cuid())
-  code                String       @unique
+  id                  String         @id @default(cuid())
+  code                String         @unique
   discountType        DiscountType
   discountValue       Int
   categoryRestriction Category?
   maxUses             Int?
-  usesCount           Int          @default(0)
+  usesCount           Int            @default(0)
   validFrom           DateTime?
   validUntil          DateTime?
-  active              Boolean      @default(true)
-  createdAt           DateTime     @default(now())
+  active              Boolean        @default(true)
+  createdAt           DateTime       @default(now())
   bookings            Booking[]
   punchCards          PunchCard[]
+  subscriptions       Subscription[]
 }
 
 model PunchCardType {
@@ -171,6 +179,8 @@ model PunchCardType {
   name         String
   sessionCount Int
   priceAgorot  Int
+  // Days from issuance until the card expires — null means it never expires.
+  validityDays Int?
   active       Boolean     @default(true)
   createdAt    DateTime    @default(now())
   punchCards   PunchCard[]
@@ -196,22 +206,59 @@ model PunchCard {
 }
 
 model Payment {
-  id                    String              @id @default(cuid())
-  provider              PaymentProviderName
-  providerTransactionId String?
-  amountAgorot          Int
-  method                PaymentMethod
-  status                PaymentStatus       @default(PENDING)
-  bookingId             String?             @unique
-  booking               Booking?            @relation(fields: [bookingId], references: [id])
-  punchCardId           String?             @unique
-  punchCard             PunchCard?          @relation(fields: [punchCardId], references: [id])
-  // Used only for punch-card purchases: the PunchCard row doesn't exist yet
-  // at payment-initiation time, so we stash what to create once paid.
-  intentCustomerId      String?
-  intentPunchCardTypeId String?
-  intentCouponId        String?
-  rawWebhookPayload     String?
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  id                       String              @id @default(cuid())
+  provider                 PaymentProviderName
+  providerTransactionId    String?
+  amountAgorot             Int
+  method                   PaymentMethod
+  status                   PaymentStatus       @default(PENDING)
+  bookingId                String?             @unique
+  booking                  Booking?            @relation(fields: [bookingId], references: [id])
+  punchCardId              String?             @unique
+  punchCard                PunchCard?          @relation(fields: [punchCardId], references: [id])
+  subscriptionId           String?             @unique
+  subscription             Subscription?       @relation(fields: [subscriptionId], references: [id])
+  // Used only for punch-card/subscription purchases: that row doesn't exist
+  // yet at payment-initiation time, so we stash what to create once paid.
+  intentCustomerId         String?
+  intentPunchCardTypeId    String?
+  intentSubscriptionTypeId String?
+  intentCouponId           String?
+  rawWebhookPayload        String?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+}
+
+model SubscriptionType {
+  id              String         @id @default(cuid())
+  category        Category
+  name            String
+  // How many sessions per week the pass allows — informational for display
+  // and for the owner to run the recurring class in person; not tied to
+  // specific TimeSlot rows (unlike punch cards, this doesn't consume slot
+  // capacity — see the "how subscriptions work" note in the code).
+  sessionsPerWeek Int
+  durationDays    Int
+  priceAgorot     Int
+  active          Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  subscriptions   Subscription[]
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  customerId         String
+  customer           Customer           @relation(fields: [customerId], references: [id])
+  subscriptionTypeId String
+  subscriptionType   SubscriptionType   @relation(fields: [subscriptionTypeId], references: [id])
+  startDate          DateTime
+  endDate            DateTime
+  status             SubscriptionStatus @default(ACTIVE)
+  priceChargedAgorot Int
+  couponId           String?
+  coupon             Coupon?            @relation(fields: [couponId], references: [id])
+  payment            Payment?
+  createdAt          DateTime           @default(now())
+
+  @@index([customerId, status])
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getProviderByName } from "@/lib/payments";
+import { computePunchCardExpiry } from "@/lib/bookings/punch-cards";
+import { computeSubscriptionEndDate } from "@/lib/bookings/subscriptions";
 import type { PaymentMethod } from "@/app/generated/prisma/client";
 
 /**
@@ -55,6 +57,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
         const punchCardType = await tx.punchCardType.findUniqueOrThrow({
           where: { id: current.intentPunchCardTypeId },
         });
+        const issuedAt = new Date();
         const punchCard = await tx.punchCard.create({
           data: {
             customerId: current.intentCustomerId,
@@ -62,11 +65,35 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
             totalSessions: punchCardType.sessionCount,
             remainingSessions: punchCardType.sessionCount,
             couponId: current.intentCouponId ?? undefined,
+            issuedAt,
+            expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
           },
         });
         await tx.payment.update({
           where: { id: current.id },
           data: { punchCardId: punchCard.id, method },
+        });
+        if (current.intentCouponId) {
+          await tx.coupon.update({ where: { id: current.intentCouponId }, data: { usesCount: { increment: 1 } } });
+        }
+      } else if (current.intentSubscriptionTypeId && current.intentCustomerId) {
+        const subscriptionType = await tx.subscriptionType.findUniqueOrThrow({
+          where: { id: current.intentSubscriptionTypeId },
+        });
+        const startDate = new Date();
+        const subscription = await tx.subscription.create({
+          data: {
+            customerId: current.intentCustomerId,
+            subscriptionTypeId: subscriptionType.id,
+            startDate,
+            endDate: computeSubscriptionEndDate(startDate, subscriptionType.durationDays),
+            priceChargedAgorot: current.amountAgorot,
+            couponId: current.intentCouponId ?? undefined,
+          },
+        });
+        await tx.payment.update({
+          where: { id: current.id },
+          data: { subscriptionId: subscription.id, method },
         });
         if (current.intentCouponId) {
           await tx.coupon.update({ where: { id: current.intentCouponId }, data: { usesCount: { increment: 1 } } });

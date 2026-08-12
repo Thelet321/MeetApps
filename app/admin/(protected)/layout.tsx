@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { href: "/admin/coupons", label: "קופונים" },
   { href: "/admin/punch-card-types", label: "סוגי כרטיסיות" },
   { href: "/admin/punch-cards", label: "כרטיסיות לקוחות" },
+  { href: "/admin/subscription-types", label: "סוגי מנויים" },
+  { href: "/admin/subscriptions", label: "מנויי לקוחות" },
   { href: "/admin/customers", label: "לקוחות" },
   { href: "/admin/settings", label: "הגדרות" },
 ];

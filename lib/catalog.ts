@@ -65,3 +65,10 @@ export async function getPunchCardTypes(category: Category) {
     orderBy: { priceAgorot: "asc" },
   });
 }
+
+export async function getSubscriptionTypes(category: Category) {
+  return prisma.subscriptionType.findMany({
+    where: { category, active: true },
+    orderBy: { priceAgorot: "asc" },
+  });
+}

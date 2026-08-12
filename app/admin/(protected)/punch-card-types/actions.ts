@@ -13,6 +13,7 @@ export async function createPunchCardType(formData: FormData) {
     name: formData.get("name"),
     sessionCount: formData.get("sessionCount"),
     priceShekels: formData.get("priceShekels"),
+    validityDays: formData.get("validityDays"),
   });
 
   await prisma.punchCardType.create({
@@ -21,6 +22,7 @@ export async function createPunchCardType(formData: FormData) {
       name: parsed.name,
       sessionCount: parsed.sessionCount,
       priceAgorot: shekelsToAgorot(parsed.priceShekels),
+      validityDays: parsed.validityDays,
     },
   });
 

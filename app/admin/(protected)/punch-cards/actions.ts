@@ -5,6 +5,9 @@ import { prisma } from "@/lib/db";
 import { requireAdminSession } from "@/lib/auth/session";
 import { issuePunchCardFormSchema } from "@/lib/validation/admin";
 import { getPaymentProvider } from "@/lib/payments";
+import { computePunchCardExpiry } from "@/lib/bookings/punch-cards";
+import { getEmailProvider } from "@/lib/email";
+import { paymentConfirmedEmail } from "@/lib/email/templates";
 
 /**
  * Manually issues a punch card outside the online payment flow — e.g. the
@@ -28,12 +31,15 @@ export async function issuePunchCard(formData: FormData) {
     create: { name: parsed.customerName, phone: parsed.customerPhone },
   });
 
+  const issuedAt = new Date();
   const punchCard = await prisma.punchCard.create({
     data: {
       customerId: customer.id,
       punchCardTypeId: punchCardType.id,
       totalSessions: punchCardType.sessionCount,
       remainingSessions: punchCardType.sessionCount,
+      issuedAt,
+      expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
     },
   });
 
@@ -64,11 +70,13 @@ export async function confirmPendingPunchCardPayment(formData: FormData) {
   const paymentId = String(formData.get("paymentId"));
   const method = formData.get("method") === "CASH" ? "CASH" : "BIT";
 
-  await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
-    if (payment.status !== "PENDING" || !payment.intentPunchCardTypeId || !payment.intentCustomerId) return;
+    if (payment.status !== "PENDING" || !payment.intentPunchCardTypeId || !payment.intentCustomerId) return null;
 
     const punchCardType = await tx.punchCardType.findUniqueOrThrow({ where: { id: payment.intentPunchCardTypeId } });
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: payment.intentCustomerId } });
+    const issuedAt = new Date();
     const punchCard = await tx.punchCard.create({
       data: {
         customerId: payment.intentCustomerId,
@@ -76,6 +84,8 @@ export async function confirmPendingPunchCardPayment(formData: FormData) {
         totalSessions: punchCardType.sessionCount,
         remainingSessions: punchCardType.sessionCount,
         couponId: payment.intentCouponId ?? undefined,
+        issuedAt,
+        expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
       },
     });
 
@@ -87,7 +97,18 @@ export async function confirmPendingPunchCardPayment(formData: FormData) {
     if (payment.intentCouponId) {
       await tx.coupon.update({ where: { id: payment.intentCouponId }, data: { usesCount: { increment: 1 } } });
     }
+
+    return { customer, punchCardType };
   });
+
+  if (result?.customer.email) {
+    try {
+      const { subject, html } = paymentConfirmedEmail(result.customer.name, result.punchCardType.name);
+      await getEmailProvider().send({ to: result.customer.email, subject, html });
+    } catch (error) {
+      console.error("Failed to send payment-confirmed email:", error);
+    }
+  }
 
   revalidatePath("/admin/punch-cards");
 }

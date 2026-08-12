@@ -22,6 +22,7 @@ export default async function AdminPunchCardTypesPage() {
                 </p>
                 <p className="text-sm text-ink-muted">
                   {type.sessionCount} מפגשים · {formatAgorot(type.priceAgorot)}
+                  {type.validityDays != null && ` · בתוקף ${type.validityDays} ימים מההנפקה`}
                 </p>
               </div>
               <form action={togglePunchCardTypeActive}>
@@ -64,6 +65,13 @@ export default async function AdminPunchCardTypesPage() {
             placeholder="מחיר (₪)"
             required
             className="ltr-field rounded-xl border border-zinc-200 p-2.5"
+          />
+          <input
+            name="validityDays"
+            type="number"
+            min="1"
+            placeholder="תוקף בימים מההנפקה (לא חובה)"
+            className="ltr-field rounded-xl border border-zinc-200 p-2.5 sm:col-span-2"
           />
           <button type="submit" className="rounded-full bg-ceramics-400 px-6 py-2.5 font-semibold text-ink sm:col-span-2">
             הוספה

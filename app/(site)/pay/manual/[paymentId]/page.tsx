@@ -24,8 +24,11 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
     const punchCardType = payment.intentPunchCardTypeId
       ? await prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } })
       : null;
+    const subscriptionType = payment.intentSubscriptionTypeId
+      ? await prisma.subscriptionType.findUnique({ where: { id: payment.intentSubscriptionTypeId } })
+      : null;
     customerName = customer?.name ?? "";
-    description = punchCardType?.name ?? "כרטיסייה";
+    description = punchCardType?.name ?? subscriptionType?.name ?? "רכישה";
   } else {
     notFound();
   }
