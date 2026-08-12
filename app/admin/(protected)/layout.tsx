@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/admin/punch-card-types", label: "סוגי כרטיסיות" },
   { href: "/admin/punch-cards", label: "כרטיסיות לקוחות" },
   { href: "/admin/customers", label: "לקוחות" },
+  { href: "/admin/settings", label: "הגדרות" },
 ];
 
 export default async function AdminProtectedLayout({ children }: { children: React.ReactNode }) {
