@@ -15,7 +15,7 @@ export interface CreatePaymentResult {
 export type PaymentOutcome = "COMPLETED" | "FAILED" | "PENDING";
 
 export interface PaymentProvider {
-  name: "MOCK" | "GROW";
+  name: "MOCK" | "GROW" | "MANUAL";
   createPayment(params: CreatePaymentParams): Promise<CreatePaymentResult>;
   /**
    * Called after a webhook notification to get the authoritative status.

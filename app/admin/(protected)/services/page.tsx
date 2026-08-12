@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
 import { createService, toggleServiceActive } from "./actions";
@@ -24,17 +25,25 @@ export default async function AdminServicesPage() {
                   {formatAgorot(service.priceAgorot)} · {service.durationMinutes} דקות
                 </p>
               </div>
-              <form action={toggleServiceActive}>
-                <input type="hidden" name="id" value={service.id} />
-                <button
-                  type="submit"
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    service.active ? "bg-green-100 text-green-700" : "bg-zinc-200 text-zinc-600"
-                  }`}
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/services/${service.id}`}
+                  className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-sm"
                 >
-                  {service.active ? "פעיל" : "מושבת"}
-                </button>
-              </form>
+                  עריכה
+                </Link>
+                <form action={toggleServiceActive}>
+                  <input type="hidden" name="id" value={service.id} />
+                  <button
+                    type="submit"
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      service.active ? "bg-green-100 text-green-700" : "bg-zinc-200 text-zinc-600"
+                    }`}
+                  >
+                    {service.active ? "פעיל" : "מושבת"}
+                  </button>
+                </form>
+              </div>
             </div>
           ))}
           {services.length === 0 && <p className="text-sm text-ink-muted">עדיין אין שירותים.</p>}

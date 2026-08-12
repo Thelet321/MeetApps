@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
-import { cancelBooking, markBookingPaidByCash } from "./actions";
+import { cancelBooking, markBookingPaid } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -49,12 +49,22 @@ export default async function AdminDashboardPage() {
                 {statusLabel[booking.status]}
               </span>
               {booking.status === "PENDING_PAYMENT" && (
-                <form action={markBookingPaidByCash}>
-                  <input type="hidden" name="id" value={booking.id} />
-                  <button type="submit" className="rounded-full bg-ceramics-100 px-3 py-1 text-xs font-semibold text-ceramics-700">
-                    סמן כשולם במזומן
-                  </button>
-                </form>
+                <>
+                  <form action={markBookingPaid}>
+                    <input type="hidden" name="id" value={booking.id} />
+                    <input type="hidden" name="method" value="BIT" />
+                    <button type="submit" className="rounded-full bg-ceramics-100 px-3 py-1 text-xs font-semibold text-ceramics-700">
+                      אשר תשלום בביט
+                    </button>
+                  </form>
+                  <form action={markBookingPaid}>
+                    <input type="hidden" name="id" value={booking.id} />
+                    <input type="hidden" name="method" value="CASH" />
+                    <button type="submit" className="rounded-full bg-gel-100 px-3 py-1 text-xs font-semibold text-gel-700">
+                      אשר תשלום במזומן
+                    </button>
+                  </form>
+                </>
               )}
               <form action={cancelBooking}>
                 <input type="hidden" name="id" value={booking.id} />

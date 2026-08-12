@@ -49,3 +49,45 @@ export async function issuePunchCard(formData: FormData) {
 
   revalidatePath("/admin/punch-cards");
 }
+
+/**
+ * For a punch-card purchase made with PAYMENT_PROVIDER=manual: the customer
+ * saw Bit-transfer instructions instead of an automatic gateway, so nothing
+ * ever calls the payments webhook for it. This does the same
+ * payment-confirmed cascade the webhook normally would (see
+ * app/api/payments/webhook/[provider]/route.ts) — materializes the
+ * PunchCard row and marks the Payment complete — triggered by the owner
+ * confirming she actually received the transfer.
+ */
+export async function confirmPendingPunchCardPayment(formData: FormData) {
+  await requireAdminSession();
+  const paymentId = String(formData.get("paymentId"));
+  const method = formData.get("method") === "CASH" ? "CASH" : "BIT";
+
+  await prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
+    if (payment.status !== "PENDING" || !payment.intentPunchCardTypeId || !payment.intentCustomerId) return;
+
+    const punchCardType = await tx.punchCardType.findUniqueOrThrow({ where: { id: payment.intentPunchCardTypeId } });
+    const punchCard = await tx.punchCard.create({
+      data: {
+        customerId: payment.intentCustomerId,
+        punchCardTypeId: punchCardType.id,
+        totalSessions: punchCardType.sessionCount,
+        remainingSessions: punchCardType.sessionCount,
+        couponId: payment.intentCouponId ?? undefined,
+      },
+    });
+
+    await tx.payment.update({
+      where: { id: payment.id },
+      data: { status: "COMPLETED", method, punchCardId: punchCard.id },
+    });
+
+    if (payment.intentCouponId) {
+      await tx.coupon.update({ where: { id: payment.intentCouponId }, data: { usesCount: { increment: 1 } } });
+    }
+  });
+
+  revalidatePath("/admin/punch-cards");
+}

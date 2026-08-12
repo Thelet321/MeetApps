@@ -1,12 +1,15 @@
 import type { PaymentProvider } from "@/lib/payments/types";
 import { MockPaymentProvider } from "@/lib/payments/mock";
 import { GrowPaymentProvider } from "@/lib/payments/grow";
+import { ManualPaymentProvider } from "@/lib/payments/manual";
 
 let cached: PaymentProvider | undefined;
 
 export function getPaymentProvider(): PaymentProvider {
   if (!cached) {
-    cached = process.env.PAYMENT_PROVIDER === "grow" ? new GrowPaymentProvider() : new MockPaymentProvider();
+    if (process.env.PAYMENT_PROVIDER === "grow") cached = new GrowPaymentProvider();
+    else if (process.env.PAYMENT_PROVIDER === "manual") cached = new ManualPaymentProvider();
+    else cached = new MockPaymentProvider();
   }
   return cached;
 }
@@ -15,5 +18,6 @@ export function getPaymentProvider(): PaymentProvider {
 export function getProviderByName(name: string): PaymentProvider {
   if (name === "grow") return new GrowPaymentProvider();
   if (name === "mock") return new MockPaymentProvider();
+  if (name === "manual") return new ManualPaymentProvider();
   throw new Error(`Unknown payment provider: ${name}`);
 }

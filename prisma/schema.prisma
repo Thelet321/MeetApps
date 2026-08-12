@@ -10,8 +10,10 @@ datasource db {
   provider = "sqlite"
 }
 
-// SQLite has no native enum type; Prisma stores these as TEXT with a
-// check constraint, so they still behave like real enums in the client.
+// SQLite has no native enum type; Prisma stores these as plain TEXT (no
+// DB-level check constraint) and only enforces the allowed values in the
+// generated TypeScript client — adding a new enum value is a schema-only
+// change with no migration needed.
 enum Category {
   CERAMICS
   GEL_POLISH
@@ -52,6 +54,7 @@ enum PunchCardStatus {
 enum PaymentProviderName {
   MOCK
   GROW
+  MANUAL
 }
 
 enum PaymentStatus {

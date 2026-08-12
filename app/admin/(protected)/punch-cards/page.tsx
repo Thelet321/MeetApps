@@ -1,10 +1,15 @@
 import { prisma } from "@/lib/db";
-import { issuePunchCard } from "./actions";
+import { formatAgorot } from "@/lib/money";
+import { issuePunchCard, confirmPendingPunchCardPayment } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPunchCardsPage() {
-  const [punchCards, types] = await Promise.all([
+  const [pendingPayments, punchCards, types] = await Promise.all([
+    prisma.payment.findMany({
+      where: { status: "PENDING", intentPunchCardTypeId: { not: null } },
+      orderBy: { createdAt: "desc" },
+    }),
     prisma.punchCard.findMany({
       include: { customer: true, punchCardType: true },
       orderBy: { issuedAt: "desc" },
@@ -13,8 +18,57 @@ export default async function AdminPunchCardsPage() {
     prisma.punchCardType.findMany({ where: { active: true } }),
   ]);
 
+  const pendingDetails = await Promise.all(
+    pendingPayments.map(async (payment) => {
+      const [customer, punchCardType] = await Promise.all([
+        payment.intentCustomerId ? prisma.customer.findUnique({ where: { id: payment.intentCustomerId } }) : null,
+        payment.intentPunchCardTypeId
+          ? prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } })
+          : null,
+      ]);
+      return { payment, customer, punchCardType };
+    }),
+  );
+
   return (
     <div className="flex flex-col gap-6">
+      {pendingDetails.length > 0 && (
+        <section className="rounded-2xl bg-white p-4 shadow-sm">
+          <h2 className="mb-3 font-bold text-ink">רכישות כרטיסיות ממתינות לתשלום</h2>
+          <div className="flex flex-col gap-2">
+            {pendingDetails.map(({ payment, customer, punchCardType }) => (
+              <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-50 p-3">
+                <div>
+                  <p className="font-medium text-ink">
+                    {customer?.name ?? "לקוח/ה"}{" "}
+                    <span className="ltr-field text-xs text-ink-muted">{customer?.phone}</span>
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    {punchCardType?.name} · {formatAgorot(payment.amountAgorot)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <form action={confirmPendingPunchCardPayment}>
+                    <input type="hidden" name="paymentId" value={payment.id} />
+                    <input type="hidden" name="method" value="BIT" />
+                    <button type="submit" className="rounded-full bg-ceramics-100 px-3 py-1 text-xs font-semibold text-ceramics-700">
+                      אשר תשלום בביט
+                    </button>
+                  </form>
+                  <form action={confirmPendingPunchCardPayment}>
+                    <input type="hidden" name="paymentId" value={payment.id} />
+                    <input type="hidden" name="method" value="CASH" />
+                    <button type="submit" className="rounded-full bg-gel-100 px-3 py-1 text-xs font-semibold text-gel-700">
+                      אשר תשלום במזומן
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="rounded-2xl bg-white p-4 shadow-sm">
         <h2 className="mb-3 font-bold text-ink">כרטיסיות לקוחות (50 אחרונות)</h2>
         <div className="flex flex-col gap-2">

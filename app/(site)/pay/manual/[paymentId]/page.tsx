@@ -1,0 +1,63 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+import { formatAgorot } from "@/lib/money";
+
+export default async function ManualPaymentPage({ params }: { params: Promise<{ paymentId: string }> }) {
+  const { paymentId } = await params;
+
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: {
+      booking: { include: { customer: true, service: true } },
+    },
+  });
+  if (!payment) notFound();
+
+  let customerName: string;
+  let description: string;
+  if (payment.booking) {
+    customerName = payment.booking.customer.name;
+    description = payment.booking.service.name;
+  } else if (payment.intentCustomerId) {
+    const customer = await prisma.customer.findUnique({ where: { id: payment.intentCustomerId } });
+    const punchCardType = payment.intentPunchCardTypeId
+      ? await prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } })
+      : null;
+    customerName = customer?.name ?? "";
+    description = punchCardType?.name ?? "כרטיסייה";
+  } else {
+    notFound();
+  }
+
+  const bitPhone = process.env.MANUAL_PAYMENT_PHONE ?? "";
+
+  return (
+    <div className="flex flex-col items-center gap-5 rounded-2xl bg-white p-6 text-center shadow-sm">
+      <span className="text-4xl">📱</span>
+      <h1 className="text-lg font-bold text-ink">ההרשמה נקלטה!</h1>
+      <p className="text-ink-muted">{description}</p>
+      <p className="text-2xl font-bold text-ink">{formatAgorot(payment.amountAgorot)}</p>
+
+      <div className="w-full rounded-xl bg-ceramics-50 p-4 text-right">
+        <p className="mb-2 font-semibold text-ink">להשלמת ההרשמה:</p>
+        <ol className="flex list-decimal flex-col gap-2 pr-5 text-sm text-ink">
+          <li>
+            העבירי {formatAgorot(payment.amountAgorot)} בביט למספר{" "}
+            <span className="ltr-field font-bold">{bitPhone}</span>
+          </li>
+          <li>
+            שלחי הודעה לאותו מספר עם השם: <span className="font-bold">{customerName}</span>
+          </li>
+        </ol>
+        <p className="mt-3 text-xs text-ink-muted">
+          ההרשמה תאושר סופית לאחר שהתשלום יתקבל וייבדק. אפשר לעקוב אחרי הסטטוס ב&quot;ההרשמות שלי&quot;.
+        </p>
+      </div>
+
+      <Link href="/my-bookings" className="rounded-full bg-ceramics-400 px-6 py-3 font-semibold text-ink">
+        ההרשמות שלי
+      </Link>
+    </div>
+  );
+}

@@ -7,6 +7,10 @@ import type { Category } from "@/app/generated/prisma/client";
 export class BookingError extends Error {}
 
 const HOLD_MINUTES = 15;
+// Manual (Bit-transfer) confirmations are done by hand by the owner and can
+// reasonably take days, not seconds — a 15-minute hold would release the
+// seat before she gets a chance to confirm it.
+const MANUAL_PAYMENT_HOLD_MINUTES = 60 * 24 * 7; // 7 days
 
 export interface CreateBookingInput {
   timeSlotId: string;
@@ -123,6 +127,10 @@ export async function createBookingHold(input: CreateBookingInput): Promise<Crea
       return { kind: "confirmed" as const, bookingId: booking.id };
     }
 
+    const provider = getPaymentProvider();
+    const isManual = provider.name === "MANUAL";
+    const holdMinutes = isManual ? MANUAL_PAYMENT_HOLD_MINUTES : HOLD_MINUTES;
+
     const booking = await tx.booking.create({
       data: {
         customerId: customer.id,
@@ -130,16 +138,16 @@ export async function createBookingHold(input: CreateBookingInput): Promise<Crea
         serviceId: service.id,
         status: "PENDING_PAYMENT",
         priceChargedAgorot: priceAgorot,
-        holdExpiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000),
+        holdExpiresAt: new Date(now.getTime() + holdMinutes * 60_000),
         couponId,
       },
     });
 
     const payment = await tx.payment.create({
       data: {
-        provider: getPaymentProvider().name,
+        provider: provider.name,
         amountAgorot: priceAgorot,
-        method: "CREDIT_CARD",
+        method: isManual ? "BIT" : "CREDIT_CARD",
         status: "PENDING",
         bookingId: booking.id,
       },

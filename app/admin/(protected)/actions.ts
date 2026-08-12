@@ -31,20 +31,24 @@ export async function cancelBooking(formData: FormData) {
   revalidatePath("/gel-polish");
 }
 
-/** For a customer who paid in person (cash/bank transfer) instead of online. */
-export async function markBookingPaidByCash(formData: FormData) {
+/** For a customer who paid outside the online gateway — cash in person, or a manual Bit transfer. */
+export async function markBookingPaid(formData: FormData) {
   await requireAdminSession();
   const id = String(formData.get("id"));
+  const method = formData.get("method") === "BIT" ? "BIT" : "CASH";
 
   await prisma.$transaction(async (tx) => {
     const booking = await tx.booking.update({
       where: { id },
-      data: { status: "CONFIRMED", paymentMethod: "CASH", holdExpiresAt: null },
+      data: { status: "CONFIRMED", paymentMethod: method, holdExpiresAt: null },
     });
     await tx.payment.updateMany({
       where: { bookingId: booking.id },
-      data: { status: "COMPLETED", method: "CASH" },
+      data: { status: "COMPLETED", method },
     });
+    if (booking.couponId) {
+      await tx.coupon.update({ where: { id: booking.couponId }, data: { usesCount: { increment: 1 } } });
+    }
   });
 
   revalidatePath("/admin");

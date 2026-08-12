@@ -10,6 +10,15 @@ export const serviceFormSchema = z.object({
   durationMinutes: z.coerce.number().int().positive(),
 });
 
+// Category is intentionally not editable — existing TimeSlots snapshot the
+// category at creation time, so changing it later would desync them.
+export const serviceUpdateFormSchema = z.object({
+  name: z.string().trim().min(2),
+  description: z.string().trim().optional(),
+  priceShekels: z.coerce.number().positive(),
+  durationMinutes: z.coerce.number().int().positive(),
+});
+
 export const slotFormSchema = z.object({
   serviceId: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
