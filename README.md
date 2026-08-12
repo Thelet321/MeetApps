@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MeetApps – אתר ניהול הרשמות לחוגים
 
-## Getting Started
+אתר להרשמת לקוחות לחוגים (כרגע קרמיקה ולק ג'ל, ניתן להרחיב לעוד קטגוריות בעתיד), כולל לוח זמנים שבועי, מחירים קבועים לפי שירות, קופונים וכרטיסיות, ותשלום מקוון (ביט/אשראי).
 
-First, run the development server:
+## הרצה מקומית
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+האתר יעלה בכתובת http://localhost:3000 — הטאב הציבורי לקוחות (`/ceramics`, `/gel-polish`), ופאנל הניהול תחת `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## כניסה לפאנל הניהול
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+בזמן ההתקנה הראשונית נוצר משתמש אדמין לפי הערכים ב-`.env` (`ADMIN_EMAIL` / `ADMIN_DEFAULT_PASSWORD`). **מומלץ להחליף את הסיסמה בהקדם:**
 
-## Learn More
+```bash
+npm run create-admin -- "האימייל-שלך@example.com" "סיסמה-חדשה-וחזקה"
+```
 
-To learn more about Next.js, take a look at the following resources:
+## התחברות לקוחות
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+לקוחות צריכים להירשם/להתחבר (טלפון + סיסמה) לפני הרשמה לחוג או רכישת כרטיסייה — כך שהכרטיסייה שלהם תמיד מקושרת לחשבון שלהם ולא ניתנת לשימוש על ידי מישהו אחר שרק מקליד את אותו מספר טלפון. כפתור "התחברות" קבוע בכותרת האתר, עם אפשרות מעבר בין התחברות והרשמה.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**לגבי כניסה עם גוגל**: זו האופציה הכי קלה ללקוחות, אבל דורשת פתיחת פרויקט ב-Google Cloud Console וקבלת Client ID/Secret — משהו שרק את יכולה לעשות (בדיוק כמו עם Grow). כרגע האתר עובד באופן מלא עם התחברות טלפון+סיסמה, ואפשר להוסיף גוגל בהמשך (מבנה הנתונים כבר כולל שדה `googleId` מוכן לכך ב-Customer).
 
-## Deploy on Vercel
+**אם לקוח כבר קיים במערכת** (למשל כי הנפקת לו כרטיסייה ידנית מהאדמין) והוא נרשם עם אותו מספר טלפון — החשבון הקיים "מזוהה" והסיסמה מתווספת אליו, כולל כל הכרטיסיות וההיסטוריה שלו, במקום ליצור כפילות.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## איך המערכת עובדת
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **תפריט**: קרמיקה ולק ג'ל נמצאים בתפריט הנפתח (☰) בפינה השמאלית של הכותרת — כל אחד עם מחירון, כרטיסיות ולוח זמנים שבועי משלו.
+- **מחירים קבועים לפי שירות**: קודם מוסיפים שירות (למשל "סדנת קרמיקה שלוש שעות") עם מחיר קבוע ב-`/admin/services`. אחר כך, כשמוסיפים מועד ב-`/admin/slots`, בוחרים מתוך רשימת השירותים — התאריך, השעה והמחיר נקבעים לפי הבחירה. הלקוח לא בוחר שירות בזמן ההרשמה, רק רואה את המחיר הקבוע.
+- **לוח זמנים שבועי**: הלקוחות דפדפים בין שבועות (קדימה עד כשנה) ורואים את המועדים הפתוחים בכל יום.
+- **הרשמה ותשלום**: לקוח בוחר מועד מהלוח, ממלא פרטים, יכול להזין קוד קופון או לשלם עם כרטיסייה קיימת (מזוהה לפי מספר טלפון), ואז עובר לתשלום.
+- **מניעת הזמנה כפולה**: ההרשמה וההזמנה של המקום האחרון קורות באותה פעולה אטומית במסד הנתונים — שני אנשים לא יכולים "לתפוס" בטעות את אותו מקום גם אם הם לוחצים באותו רגע בדיוק.
+- **קופונים וכרטיסיות**: מנוהלים תחת `/admin/coupons` ו-`/admin/punch-card-types` (סוגי כרטיסיות) / `/admin/punch-cards` (הנפקה ומעקב ללקוחה ספציפית).
+- **תשלום שהתקבל מחוץ לאתר** (מזומן/העברה): ניתן לסמן הזמנה כ"שולם במזומן" מתוך `/admin`, או להנפיק כרטיסייה ידנית.
+
+## תשלומים – ביט ואשראי
+
+המערכת בנויה עם שכבת הפרדה בין הלוגיקה העסקית לספק הסליקה בפועל (`lib/payments/`), כך שאפשר להחליף ספק בלי לגעת בשאר הקוד.
+
+**כרגע האתר במצב "הדמיה" (`PAYMENT_PROVIDER=mock` ב-`.env`)** — אין חיוב כסף אמיתי, אבל כל התהליך (כולל אישור/כישלון תשלום) עובד באופן מלא, כדי שאפשר יהיה לבדוק את האתר מקצה לקצה.
+
+כדי לעבור לתשלומים אמיתיים דרך **Grow** (grow.business) — הומלץ כי אין דמי הקמה/מנוי, תשלום לפי עסקה בלבד, ותמיכה ילידית בביט ואשראי, מתאים לעסק חדש עם מחזור לא קבוע:
+
+1. פתחי חשבון עסקי חינמי בכתובת https://grow.business
+2. קבלי מהם API key ומספר טרמינל, והכניסי אותם ל-`.env` (`GROW_API_KEY`, `GROW_TERMINAL_ID`)
+3. פני לתמיכה של Grow כדי להפעיל webhooks לחשבון (זה שלב ידני מצדם, לא ניתן להפעלה עצמאית)
+4. עדכני את `lib/payments/grow.ts` לפי הפרטים המדויקים מהדשבורד/תיעוד שלהם (יש שם הערות TODO מפורטות)
+5. שני את `PAYMENT_PROVIDER=grow` ב-`.env`
+
+ספקים חלופיים שנבדקו ומתאימים גם הם: משולם (meshulam.biz), טרנזילה.
+
+## גיבוי
+
+מסד הנתונים הוא קובץ יחיד: `dev.db` (בתיקיית השורש של הפרויקט). לגיבוי — פשוט להעתיק את הקובץ הזה למקום בטוח מדי פעם.
+
+## פריסה לאוויר (deployment)
+
+האתר לא פרוס לאוויר כרגע — הוא רץ מקומית בלבד. כשתרצי להנגיש אותו ללקוחות באינטרנט:
+
+- **לא מתאים ל-Vercel כפי שהוא בנוי** — מסד הנתונים מבוסס קובץ (SQLite) ו-Vercel לא שומר קבצים בין בקשות.
+- אפשרויות מתאימות: VPS קטן (למשל DigitalOcean/Hetzner), או שירות כמו Railway/Render עם דיסק קבוע (persistent disk).
+- אפשרות נוספת אם דווקא רוצים Vercel: מעבר ל-Turso (מסד תואם-SQLite מבוסס ענן) — דורש שינוי קטן ב-`lib/db.ts`.
+
+## פקודות שימושיות
+
+```bash
+npm run dev          # שרת פיתוח
+npm run build         # בנייה לפרודקשן
+npm start              # הרצת גרסת פרודקשן (אחרי build)
+npm test               # הרצת בדיקות
+npm run db:studio     # ממשק גרפי לצפייה במסד הנתונים
+npm run db:migrate    # יצירת/הרצת migration חדש אחרי שינוי בסכמה
+npm run create-admin -- "email" "password"   # יצירה/איפוס של משתמש אדמין
+```

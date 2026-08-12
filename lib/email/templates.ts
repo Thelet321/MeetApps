@@ -1,0 +1,21 @@
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function signupConfirmationEmail(customerName: string): { subject: string; html: string } {
+  const subject = "ההרשמה שלך אושרה - MeetApps";
+  const html = `
+    <div dir="rtl" style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; background: #fdeaf2; padding: 24px; border-radius: 16px;">
+      <h1 style="color: #4a3b31; font-size: 20px; margin: 0 0 12px;">היי ${escapeHtml(customerName)} 👋</h1>
+      <p style="color: #4a3b31; font-size: 15px; line-height: 1.7; margin: 0 0 12px;">
+        ההרשמה שלך הושלמה בהצלחה! מעכשיו אפשר להתחבר עם האימייל והסיסמה שבחרת כדי להירשם לחוגים ולרכוש כרטיסיות.
+      </p>
+      <p style="color: #8a7a6d; font-size: 13px; margin: 20px 0 0;">אם לא נרשמת בעצמך, אפשר פשוט להתעלם מהמייל הזה.</p>
+    </div>
+  `;
+  return { subject, html };
+}

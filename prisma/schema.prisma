@@ -1,0 +1,214 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// SQLite has no native enum type; Prisma stores these as TEXT with a
+// check constraint, so they still behave like real enums in the client.
+enum Category {
+  CERAMICS
+  GEL_POLISH
+}
+
+enum SlotStatus {
+  OPEN
+  CANCELLED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum PaymentMethod {
+  BIT
+  CREDIT_CARD
+  PUNCH_CARD
+  CASH
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED_AGOROT
+}
+
+enum PunchCardStatus {
+  ACTIVE
+  DEPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentProviderName {
+  MOCK
+  GROW
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Service {
+  id              String     @id @default(cuid())
+  category        Category
+  name            String
+  description     String?
+  priceAgorot     Int
+  durationMinutes Int
+  active          Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  bookings        Booking[]
+  timeSlots       TimeSlot[]
+
+  @@index([category, active])
+}
+
+model TimeSlot {
+  id        String     @id @default(cuid())
+  // Denormalized copy of service.category, set automatically when the slot
+  // is created — kept so slot queries don't need to join through Service.
+  category  Category
+  serviceId String
+  service   Service    @relation(fields: [serviceId], references: [id])
+  startAt   DateTime
+  endAt     DateTime
+  capacity  Int        @default(1)
+  status    SlotStatus @default(OPEN)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  bookings  Booking[]
+
+  @@index([category, startAt])
+}
+
+model Customer {
+  id           String      @id @default(cuid())
+  name         String
+  phone        String      @unique
+  // Nullable at the DB level (a walk-in customer the owner adds from /admin
+  // may not have one yet), but required by the signup form — see
+  // lib/validation/auth.ts — since email is the login identifier.
+  email        String?     @unique
+  // Nullable: a customer can still be created without ever signing up
+  // online (e.g. the owner records a walk-in cash sale from /admin). If they
+  // later sign up with the same phone number, that account is "claimed" —
+  // see app/(site)/login/actions.ts — rather than creating a duplicate.
+  passwordHash String?
+  googleId     String?     @unique
+  createdAt    DateTime    @default(now())
+  bookings     Booking[]
+  punchCards   PunchCard[]
+}
+
+model Booking {
+  id                 String         @id @default(cuid())
+  customerId         String
+  customer           Customer       @relation(fields: [customerId], references: [id])
+  timeSlotId         String
+  timeSlot           TimeSlot       @relation(fields: [timeSlotId], references: [id])
+  serviceId          String
+  service            Service        @relation(fields: [serviceId], references: [id])
+  status             BookingStatus  @default(PENDING_PAYMENT)
+  priceChargedAgorot Int
+  paymentMethod      PaymentMethod?
+  couponId           String?
+  coupon             Coupon?        @relation(fields: [couponId], references: [id])
+  punchCardId        String?
+  punchCard          PunchCard?     @relation(fields: [punchCardId], references: [id])
+  holdExpiresAt      DateTime?
+  cancelledReason    String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  payment            Payment?
+
+  @@index([timeSlotId, status])
+  @@index([customerId])
+}
+
+model Coupon {
+  id                  String       @id @default(cuid())
+  code                String       @unique
+  discountType        DiscountType
+  discountValue       Int
+  categoryRestriction Category?
+  maxUses             Int?
+  usesCount           Int          @default(0)
+  validFrom           DateTime?
+  validUntil          DateTime?
+  active              Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  bookings            Booking[]
+  punchCards          PunchCard[]
+}
+
+model PunchCardType {
+  id           String      @id @default(cuid())
+  category     Category
+  name         String
+  sessionCount Int
+  priceAgorot  Int
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  punchCards   PunchCard[]
+}
+
+model PunchCard {
+  id                String          @id @default(cuid())
+  customerId        String
+  customer          Customer        @relation(fields: [customerId], references: [id])
+  punchCardTypeId   String
+  punchCardType     PunchCardType   @relation(fields: [punchCardTypeId], references: [id])
+  totalSessions     Int
+  remainingSessions Int
+  status            PunchCardStatus @default(ACTIVE)
+  couponId          String?
+  coupon            Coupon?         @relation(fields: [couponId], references: [id])
+  issuedAt          DateTime        @default(now())
+  expiresAt         DateTime?
+  bookings          Booking[]
+  payment           Payment?
+
+  @@index([customerId, status])
+}
+
+model Payment {
+  id                    String              @id @default(cuid())
+  provider              PaymentProviderName
+  providerTransactionId String?
+  amountAgorot          Int
+  method                PaymentMethod
+  status                PaymentStatus       @default(PENDING)
+  bookingId             String?             @unique
+  booking               Booking?            @relation(fields: [bookingId], references: [id])
+  punchCardId           String?             @unique
+  punchCard             PunchCard?          @relation(fields: [punchCardId], references: [id])
+  // Used only for punch-card purchases: the PunchCard row doesn't exist yet
+  // at payment-initiation time, so we stash what to create once paid.
+  intentCustomerId      String?
+  intentPunchCardTypeId String?
+  intentCouponId        String?
+  rawWebhookPayload     String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+}

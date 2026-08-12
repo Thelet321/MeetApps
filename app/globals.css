@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Solid baby-pink page background (no gradient) */
+  --background: #fdeaf2;
+  --foreground: #4a3b31;
+
+  /* Banana-yellow accents */
+  --color-ceramics-50: #fffdf5;
+  --color-ceramics-100: #fef6d8;
+  --color-ceramics-200: #fdecac;
+  --color-ceramics-300: #fce07a;
+  --color-ceramics-400: #fcd34d;
+  --color-ceramics-500: #f0bb1f;
+  --color-ceramics-600: #cf9a12;
+  --color-ceramics-700: #a3760c;
+
+  /* Baby-pink accents (a touch deeper than the page background, for contrast on white cards) */
+  --color-gel-50: #fff5fa;
+  --color-gel-100: #fde1ee;
+  --color-gel-200: #fbc0dd;
+  --color-gel-300: #f899c8;
+  --color-gel-400: #f472b6;
+  --color-gel-500: #e94f9e;
+  --color-gel-600: #cf3684;
+  --color-gel-700: #a52867;
+
+  --color-ink: #4a3b31;
+  --color-ink-muted: #8a7a6d;
+  --color-card: #ffffff;
+  --color-cream: #fdeaf2;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-heebo);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ceramics-50: var(--color-ceramics-50);
+  --color-ceramics-100: var(--color-ceramics-100);
+  --color-ceramics-200: var(--color-ceramics-200);
+  --color-ceramics-300: var(--color-ceramics-300);
+  --color-ceramics-400: var(--color-ceramics-400);
+  --color-ceramics-500: var(--color-ceramics-500);
+  --color-ceramics-600: var(--color-ceramics-600);
+  --color-ceramics-700: var(--color-ceramics-700);
+
+  --color-gel-50: var(--color-gel-50);
+  --color-gel-100: var(--color-gel-100);
+  --color-gel-200: var(--color-gel-200);
+  --color-gel-300: var(--color-gel-300);
+  --color-gel-400: var(--color-gel-400);
+  --color-gel-500: var(--color-gel-500);
+  --color-gel-600: var(--color-gel-600);
+  --color-gel-700: var(--color-gel-700);
+
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-card: var(--color-card);
+  --color-cream: var(--color-cream);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Israeli phone/number inputs read more naturally kept LTR even inside an RTL page. */
+.ltr-field {
+  direction: ltr;
+  text-align: right;
 }

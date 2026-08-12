@@ -1,0 +1,85 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { getProviderByName } from "@/lib/payments";
+import type { PaymentMethod } from "@/app/generated/prisma/client";
+
+/**
+ * Handles both /api/payments/webhook/mock (driven by our own fake checkout
+ * page — see app/(site)/pay/mock/[paymentId]/page.tsx) and, once wired up,
+ * /api/payments/webhook/grow. The exact body shape Grow sends is not yet
+ * known (see the TODO in lib/payments/grow.ts) — this handler only reads
+ * `paymentId` and an optional `method`, and never trusts a claimed status
+ * from the body directly; it always asks the provider to verify.
+ */
+export async function POST(request: Request, { params }: { params: Promise<{ provider: string }> }) {
+  const { provider: providerName } = await params;
+  const body = await request.json().catch(() => null);
+
+  if (!body?.paymentId || typeof body.paymentId !== "string") {
+    return NextResponse.json({ error: "paymentId is required" }, { status: 400 });
+  }
+
+  const payment = await prisma.payment.findUnique({ where: { id: body.paymentId } });
+  if (!payment) {
+    return NextResponse.json({ error: "payment not found" }, { status: 404 });
+  }
+  if (payment.status !== "PENDING") {
+    // Already resolved — webhooks can be retried/duplicated by the provider.
+    return NextResponse.json({ status: payment.status });
+  }
+
+  const provider = getProviderByName(providerName);
+  const hint = body.outcome === "success" ? "COMPLETED" : body.outcome === "fail" ? "FAILED" : undefined;
+  const outcome = await provider.verifyStatus(payment.providerTransactionId ?? payment.id, hint);
+  const method: PaymentMethod = body.method === "BIT" ? "BIT" : "CREDIT_CARD";
+
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.payment.findUnique({ where: { id: payment.id } });
+    if (!current || current.status !== "PENDING") return;
+
+    await tx.payment.update({
+      where: { id: current.id },
+      data: { status: outcome, rawWebhookPayload: JSON.stringify(body) },
+    });
+
+    if (outcome === "COMPLETED") {
+      if (current.bookingId) {
+        const booking = await tx.booking.update({
+          where: { id: current.bookingId },
+          data: { status: "CONFIRMED", paymentMethod: method, holdExpiresAt: null },
+        });
+        if (booking.couponId) {
+          await tx.coupon.update({ where: { id: booking.couponId }, data: { usesCount: { increment: 1 } } });
+        }
+      } else if (current.intentPunchCardTypeId && current.intentCustomerId) {
+        const punchCardType = await tx.punchCardType.findUniqueOrThrow({
+          where: { id: current.intentPunchCardTypeId },
+        });
+        const punchCard = await tx.punchCard.create({
+          data: {
+            customerId: current.intentCustomerId,
+            punchCardTypeId: punchCardType.id,
+            totalSessions: punchCardType.sessionCount,
+            remainingSessions: punchCardType.sessionCount,
+            couponId: current.intentCouponId ?? undefined,
+          },
+        });
+        await tx.payment.update({
+          where: { id: current.id },
+          data: { punchCardId: punchCard.id, method },
+        });
+        if (current.intentCouponId) {
+          await tx.coupon.update({ where: { id: current.intentCouponId }, data: { usesCount: { increment: 1 } } });
+        }
+      }
+    } else if (outcome === "FAILED" && current.bookingId) {
+      // Reopen the seat immediately rather than waiting out the 15-minute hold.
+      await tx.booking.update({
+        where: { id: current.bookingId },
+        data: { status: "FAILED", holdExpiresAt: null },
+      });
+    }
+  });
+
+  return NextResponse.json({ status: outcome });
+}

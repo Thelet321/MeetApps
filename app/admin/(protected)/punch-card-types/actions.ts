@@ -1,0 +1,40 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { requireAdminSession } from "@/lib/auth/session";
+import { punchCardTypeFormSchema } from "@/lib/validation/admin";
+import { shekelsToAgorot } from "@/lib/money";
+
+export async function createPunchCardType(formData: FormData) {
+  await requireAdminSession();
+  const parsed = punchCardTypeFormSchema.parse({
+    category: formData.get("category"),
+    name: formData.get("name"),
+    sessionCount: formData.get("sessionCount"),
+    priceShekels: formData.get("priceShekels"),
+  });
+
+  await prisma.punchCardType.create({
+    data: {
+      category: parsed.category,
+      name: parsed.name,
+      sessionCount: parsed.sessionCount,
+      priceAgorot: shekelsToAgorot(parsed.priceShekels),
+    },
+  });
+
+  revalidatePath("/admin/punch-card-types");
+  revalidatePath("/ceramics");
+  revalidatePath("/gel-polish");
+}
+
+export async function togglePunchCardTypeActive(formData: FormData) {
+  await requireAdminSession();
+  const id = String(formData.get("id"));
+  const type = await prisma.punchCardType.findUniqueOrThrow({ where: { id } });
+  await prisma.punchCardType.update({ where: { id }, data: { active: !type.active } });
+  revalidatePath("/admin/punch-card-types");
+  revalidatePath("/ceramics");
+  revalidatePath("/gel-polish");
+}

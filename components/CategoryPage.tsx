@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { getServices, getSlotsInRange, getPunchCardTypes } from "@/lib/catalog";
+import { ServiceCard } from "@/components/ServiceCard";
+import { WeekCalendar } from "@/components/WeekCalendar";
+import { PriceTag } from "@/components/PriceTag";
+import { parseWeekParam, getWeekDays, localDateToUtcMidnight, shiftWeeks } from "@/lib/time";
+import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
+import type { Category } from "@/app/generated/prisma/client";
+
+const punchCardButtonTheme: Record<Category, string> = {
+  CERAMICS: "bg-ceramics-100 text-ceramics-700 hover:bg-ceramics-200",
+  GEL_POLISH: "bg-gel-100 text-gel-700 hover:bg-gel-200",
+};
+
+const categorySlug: Record<Category, string> = { CERAMICS: "ceramics", GEL_POLISH: "gel-polish" };
+const basePath: Record<Category, string> = { CERAMICS: "/ceramics", GEL_POLISH: "/gel-polish" };
+
+export async function CategoryPage({ category, weekParam }: { category: Category; weekParam?: string }) {
+  const weekStart = parseWeekParam(weekParam);
+  const weekDays = getWeekDays(weekStart);
+  const rangeStart = localDateToUtcMidnight(weekStart);
+  const rangeEnd = localDateToUtcMidnight(shiftWeeks(weekStart, 1));
+
+  const [services, viewerCustomerId, punchCardTypes] = await Promise.all([
+    getServices(category),
+    getLoggedInCustomerId(),
+    getPunchCardTypes(category),
+  ]);
+  const slots = await getSlotsInRange(category, rangeStart, rangeEnd, viewerCustomerId ?? undefined);
+
+  return (
+    <div className="flex flex-col gap-8 py-4">
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-ink">מחירון</h2>
+        <div className="flex flex-col gap-3">
+          {services.map((service) => (
+            <ServiceCard
+              key={service.id}
+              name={service.name}
+              description={service.description}
+              priceAgorot={service.priceAgorot}
+              durationMinutes={service.durationMinutes}
+              category={service.category}
+            />
+          ))}
+          {services.length === 0 && (
+            <p className="text-sm text-ink-muted">אין כרגע שירותים פעילים בקטגוריה זו.</p>
+          )}
+        </div>
+      </section>
+
+      {punchCardTypes.length > 0 && (
+        <section className="rounded-2xl bg-white/70 p-4">
+          <h2 className="mb-2 text-lg font-bold text-ink">כרטיסיות</h2>
+          <ul className="flex flex-col gap-2">
+            {punchCardTypes.map((card) => (
+              <li key={card.id} className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-ink">{card.name}</p>
+                  <p className="text-xs text-ink-muted">{card.sessionCount} מפגשים</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <PriceTag agorot={card.priceAgorot} className="text-ink" />
+                  <Link
+                    href={`/punch-cards/${categorySlug[category]}?type=${card.id}`}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${punchCardButtonTheme[category]}`}
+                  >
+                    רכישה
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-ink">לוח זמנים להרשמה</h2>
+        <WeekCalendar
+          category={category}
+          basePath={basePath[category]}
+          weekStart={weekStart}
+          weekDays={weekDays}
+          slots={slots}
+        />
+      </section>
+    </div>
+  );
+}
