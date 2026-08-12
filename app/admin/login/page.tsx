@@ -13,6 +13,7 @@ export default function AdminLoginPage() {
       <form
         action={formAction}
         className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm"
+        autoComplete="on"
       >
         <h1 className="text-center text-lg font-bold text-ink">כניסת ניהול</h1>
         <div>
@@ -23,6 +24,7 @@ export default function AdminLoginPage() {
             id="email"
             name="email"
             type="email"
+            autoComplete="username"
             required
             className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
           />
@@ -35,6 +37,7 @@ export default function AdminLoginPage() {
             id="password"
             name="password"
             type="password"
+            autoComplete="current-password"
             required
             className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
           />
