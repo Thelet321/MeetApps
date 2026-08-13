@@ -22,8 +22,8 @@ const dayHeaderTheme: Record<Category, string> = {
 };
 
 const bookButtonTheme: Record<Category, string> = {
-  CERAMICS: "bg-white border border-ceramics-500 text-ceramics-700 hover:bg-ceramics-50",
-  GEL_POLISH: "bg-white border border-gel-500 text-gel-700 hover:bg-gel-50",
+  CERAMICS: "btn-multicolor text-ink",
+  GEL_POLISH: "btn-multicolor text-ink",
 };
 
 const emptyDayLabel: Record<Category, string> = {
@@ -64,7 +64,7 @@ export function WeekCalendar({
   const canGoForward = weekOffset < MAX_WEEKS_FORWARD;
 
   return (
-    <div className="rounded-2xl bg-white/70 p-3 backdrop-blur-sm">
+    <div>
       <div className="mb-3 flex items-center justify-between gap-2">
         {canGoBack ? (
           <Link

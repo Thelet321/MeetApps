@@ -87,3 +87,18 @@ body {
   background-size: 320px 160px;
   opacity: 0.16;
 }
+
+/*
+ * Shared button style: solid opaque white with a thin border that cycles
+ * through the site's whole palette (red/yellow/blue/cream) instead of a
+ * single category color — used everywhere so no page reads as monochrome.
+ * The two-layer background (padding-box + border-box) is what lets the
+ * gradient follow rounded-full corners; a plain border-image would clip to
+ * a rectangle on pill-shaped buttons.
+ */
+.btn-multicolor {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(90deg, #a8402c, #c9a227, #4f7398, #c9a86b) border-box;
+}

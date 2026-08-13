@@ -58,10 +58,7 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
         </p>
       </div>
 
-      <Link
-        href="/my-bookings"
-        className="rounded-full border-2 border-ceramics-500 bg-white px-6 py-3 font-semibold text-ceramics-700"
-      >
+      <Link href="/my-bookings" className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink">
         ההרשמות שלי
       </Link>
     </div>

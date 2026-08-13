@@ -18,8 +18,8 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
         <button
           type="button"
           onClick={() => setMode("login")}
-          className={`rounded-full border-2 px-6 py-2 text-sm font-semibold transition-colors ${
-            mode === "login" ? "border-ceramics-500 bg-white text-ceramics-700" : "border-transparent text-ink-muted"
+          className={`rounded-full px-6 py-2 text-sm font-semibold transition-colors ${
+            mode === "login" ? "btn-multicolor text-ink" : "border-2 border-transparent text-ink-muted"
           }`}
         >
           התחברות
@@ -27,8 +27,8 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
         <button
           type="button"
           onClick={() => setMode("signup")}
-          className={`rounded-full border-2 px-6 py-2 text-sm font-semibold transition-colors ${
-            mode === "signup" ? "border-gel-500 bg-white text-gel-700" : "border-transparent text-ink-muted"
+          className={`rounded-full px-6 py-2 text-sm font-semibold transition-colors ${
+            mode === "signup" ? "btn-multicolor text-ink" : "border-2 border-transparent text-ink-muted"
           }`}
         >
           הרשמה
@@ -72,7 +72,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
           <button
             type="submit"
             disabled={loginPending}
-            className="rounded-full border-2 border-ceramics-500 bg-white px-6 py-3 font-semibold text-ceramics-700 disabled:opacity-50"
+            className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink disabled:opacity-50"
           >
             {loginPending ? "מתחברת…" : "התחברות"}
           </button>
@@ -150,7 +150,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
           <button
             type="submit"
             disabled={signupPending}
-            className="rounded-full border-2 border-gel-500 bg-white px-6 py-3 font-semibold text-gel-700 disabled:opacity-50"
+            className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink disabled:opacity-50"
           >
             {signupPending ? "נרשמת…" : "הרשמה"}
           </button>

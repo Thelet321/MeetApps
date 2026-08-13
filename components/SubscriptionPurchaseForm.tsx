@@ -13,8 +13,8 @@ interface SubscriptionTypeOption {
 }
 
 const submitButtonTheme: Record<Category, string> = {
-  CERAMICS: "bg-white border-2 border-ceramics-500 text-ceramics-700 hover:bg-ceramics-50",
-  GEL_POLISH: "bg-white border-2 border-gel-500 text-gel-700 hover:bg-gel-50",
+  CERAMICS: "btn-multicolor text-ink",
+  GEL_POLISH: "btn-multicolor text-ink",
 };
 
 export function SubscriptionPurchaseForm({
