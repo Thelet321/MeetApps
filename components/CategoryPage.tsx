@@ -34,7 +34,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
     <div className="flex flex-col gap-8 py-4">
       <PatternBackground pattern={category === "CERAMICS" ? "ceramics" : "gel"} />
       <section>
-        <h2 className="mb-3 text-lg font-bold text-ink">מחירון</h2>
+        <h2 className="mb-3 inline-block rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">מחירון</h2>
         <div className="flex flex-col gap-3">
           {services.map((service) => (
             <ServiceCard
@@ -53,7 +53,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       </section>
 
       {punchCardTypes.length > 0 && (
-        <section className="rounded-2xl bg-white/70 p-4">
+        <section className="rounded-2xl bg-white/90 p-4">
           <h2 className="mb-2 text-lg font-bold text-ink">כרטיסיות</h2>
           <ul className="flex flex-col gap-2">
             {punchCardTypes.map((card) => (
@@ -78,7 +78,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       )}
 
       {subscriptionTypes.length > 0 && (
-        <section className="rounded-2xl bg-white/70 p-4">
+        <section className="rounded-2xl bg-white/90 p-4">
           <h2 className="mb-2 text-lg font-bold text-ink">חוגים קבועים</h2>
           <ul className="flex flex-col gap-2">
             {subscriptionTypes.map((sub) => (
@@ -105,7 +105,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       )}
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-ink">לוח זמנים להרשמה</h2>
+        <h2 className="mb-3 inline-block rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">לוח זמנים להרשמה</h2>
         <WeekCalendar
           category={category}
           basePath={basePath[category]}

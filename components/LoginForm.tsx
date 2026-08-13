@@ -14,7 +14,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
   return (
     <div className="flex flex-col items-center gap-5 py-4">
       <PatternBackground pattern="wavy" />
-      <div className="flex gap-2 rounded-full bg-white/70 p-1.5">
+      <div className="flex gap-2 rounded-full bg-white/90 p-1.5">
         <button
           type="button"
           onClick={() => setMode("login")}

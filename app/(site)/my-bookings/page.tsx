@@ -77,10 +77,10 @@ export default async function MyBookingsPage() {
   return (
     <div className="flex flex-col gap-8 py-4">
       <PatternBackground pattern="wavy" />
-      <h1 className="text-lg font-bold text-ink">ההרשמות שלי</h1>
+      <h1 className="inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">ההרשמות שלי</h1>
 
       {pendingPurchaseDetails.length > 0 && (
-        <section className="rounded-2xl bg-white/70 p-4">
+        <section className="rounded-2xl bg-white/90 p-4">
           <h2 className="mb-2 text-sm font-bold text-ink">רכישות ממתינות לאישור</h2>
           <div className="flex flex-col gap-2">
             {pendingPurchaseDetails.map((p) => (
@@ -99,7 +99,7 @@ export default async function MyBookingsPage() {
       )}
 
       {subscriptions.length > 0 && (
-        <section className="rounded-2xl bg-white/70 p-4">
+        <section className="rounded-2xl bg-white/90 p-4">
           <h2 className="mb-2 text-sm font-bold text-ink">החוגים הקבועים שלי</h2>
           <div className="flex flex-col gap-2">
             {subscriptions.map((sub) => (
@@ -118,7 +118,7 @@ export default async function MyBookingsPage() {
       )}
 
       {punchCards.length > 0 && (
-        <section className="rounded-2xl bg-white/70 p-4">
+        <section className="rounded-2xl bg-white/90 p-4">
           <h2 className="mb-2 text-sm font-bold text-ink">הכרטיסיות שלי</h2>
           <div className="flex flex-col gap-2">
             {punchCards.map((card) => (
@@ -140,7 +140,7 @@ export default async function MyBookingsPage() {
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-bold text-ink">חוגים שנרשמת אליהם</h2>
+        <h2 className="mb-3 inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-sm font-bold text-ink">חוגים שנרשמת אליהם</h2>
         <div className="flex flex-col gap-2">
           {bookings.map((booking) => (
             <div key={booking.id} className="rounded-2xl bg-white p-4 shadow-sm">
@@ -165,7 +165,7 @@ export default async function MyBookingsPage() {
             </div>
           ))}
           {bookings.length === 0 && (
-            <p className="rounded-2xl bg-white/70 p-4 text-center text-sm text-ink-muted">עדיין אין הרשמות לחוגים.</p>
+            <p className="rounded-2xl bg-white/90 p-4 text-center text-sm text-ink-muted">עדיין אין הרשמות לחוגים.</p>
           )}
         </div>
       </section>

@@ -71,21 +71,18 @@ body {
   text-align: right;
 }
 
-/* Subtle, low-opacity decorative tiled backgrounds — see components/PatternBackground.tsx */
+/* Full-strength decorative tiled backgrounds — see components/PatternBackground.tsx */
 .bg-pattern-ceramics {
   background-image: url("/patterns/ceramics-photo.webp");
   background-size: 260px 288px;
-  opacity: 0.16;
 }
 .bg-pattern-gel {
   background-image: url("/patterns/gel-photo.webp");
   background-size: 260px 288px;
-  opacity: 0.16;
 }
 .bg-pattern-wavy {
   background-image: url("/patterns/wavy-photo.webp");
   background-size: 320px 160px;
-  opacity: 0.16;
 }
 
 /*
