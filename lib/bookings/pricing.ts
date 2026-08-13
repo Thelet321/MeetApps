@@ -1,4 +1,4 @@
-import type { Coupon } from "@/app/generated/prisma/client";
+import type { Category, Coupon } from "@/app/generated/prisma/client";
 
 export class CouponError extends Error {}
 
@@ -18,7 +18,7 @@ export function applyDiscount(baseAgorot: number, coupon: Coupon): number {
 
 export function isCouponCurrentlyValid(
   coupon: Coupon,
-  category: "CERAMICS" | "GEL_POLISH",
+  category: Category,
   now: Date = new Date(),
 ): { valid: true } | { valid: false; reason: string } {
   if (!coupon.active) return { valid: false, reason: "קוד הקופון אינו פעיל" };

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const categorySchema = z.enum(["CERAMICS", "GEL_POLISH"]);
+export const categorySchema = z.enum(["CERAMICS", "GEL_POLISH", "COCKTAILS"]);
 
 export const serviceFormSchema = z.object({
   category: categorySchema,

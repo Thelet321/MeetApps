@@ -19,16 +19,19 @@ const MAX_WEEKS_FORWARD = 53;
 const dayHeaderTheme: Record<Category, string> = {
   CERAMICS: "bg-gel-100",
   GEL_POLISH: "bg-gel-100",
+  COCKTAILS: "bg-gel-100",
 };
 
 const bookButtonTheme: Record<Category, string> = {
   CERAMICS: "btn-multicolor text-ink",
   GEL_POLISH: "btn-multicolor text-ink",
+  COCKTAILS: "btn-multicolor text-ink",
 };
 
 const emptyDayLabel: Record<Category, string> = {
   CERAMICS: "אין שיעורים",
   GEL_POLISH: "אין תורים",
+  COCKTAILS: "אין שיעורים",
 };
 
 function dayKey(date: LocalDate): string {

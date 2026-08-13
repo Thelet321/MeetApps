@@ -5,7 +5,7 @@ import { isCouponCurrentlyValid, applyDiscount } from "@/lib/bookings/pricing";
 
 const schema = z.object({
   code: z.string().trim().min(1),
-  category: z.enum(["CERAMICS", "GEL_POLISH"]),
+  category: z.enum(["CERAMICS", "GEL_POLISH", "COCKTAILS"]),
   baseAgorot: z.number().int().positive(),
 });
 

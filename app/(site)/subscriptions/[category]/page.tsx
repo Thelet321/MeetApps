@@ -7,6 +7,7 @@ import type { Category } from "@/app/generated/prisma/client";
 const slugToCategory: Record<string, Category> = {
   ceramics: "CERAMICS",
   "gel-polish": "GEL_POLISH",
+  cocktails: "COCKTAILS",
 };
 
 export default async function SubscriptionCategoryPage({

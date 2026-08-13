@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const CATEGORY_LINKS = [
   { href: "/ceramics", label: "קרמיקה", emoji: "🏺" },
   { href: "/gel-polish", label: "לק ג'ל", emoji: "💅" },
+  { href: "/cocktails", label: "קוקטיילים", emoji: "🍹" },
 ];
 
 const MY_BOOKINGS_LINK = { href: "/my-bookings", label: "ההרשמות שלי", emoji: "📋" };

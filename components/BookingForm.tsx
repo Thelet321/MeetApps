@@ -15,6 +15,7 @@ interface PunchCardOption {
 const submitButtonTheme: Record<Category, string> = {
   CERAMICS: "btn-multicolor text-ink",
   GEL_POLISH: "btn-multicolor text-ink",
+  COCKTAILS: "btn-multicolor text-ink",
 };
 
 export function BookingForm({

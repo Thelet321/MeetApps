@@ -5,7 +5,7 @@ import type { Prisma } from "@/app/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
 
-const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל" } as const;
+const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל", COCKTAILS: "קוקטיילים" } as const;
 
 const statusLabel = {
   PENDING_PAYMENT: "ממתין לתשלום",
@@ -41,7 +41,7 @@ export default async function AdminRegistrationsPage({
 
   const where: Prisma.BookingWhereInput = {
     timeSlot: {
-      ...(category === "CERAMICS" || category === "GEL_POLISH" ? { category } : {}),
+      ...(category === "CERAMICS" || category === "GEL_POLISH" || category === "COCKTAILS" ? { category } : {}),
       ...(from || to ? { startAt } : {}),
     },
     ...(query
@@ -74,6 +74,7 @@ export default async function AdminRegistrationsPage({
             <option value="">הכל</option>
             <option value="CERAMICS">קרמיקה</option>
             <option value="GEL_POLISH">לק ג&apos;ל</option>
+            <option value="COCKTAILS">קוקטיילים</option>
           </select>
         </div>
         <div>

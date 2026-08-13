@@ -66,6 +66,7 @@ export default async function AdminCouponsPage() {
             <option value="">כל הקטגוריות</option>
             <option value="CERAMICS">קרמיקה בלבד</option>
             <option value="GEL_POLISH">לק ג&apos;ל בלבד</option>
+            <option value="COCKTAILS">קוקטיילים בלבד</option>
           </select>
           <input
             name="maxUses"

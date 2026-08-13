@@ -11,10 +11,16 @@ import type { Category } from "@/app/generated/prisma/client";
 const punchCardButtonTheme: Record<Category, string> = {
   CERAMICS: "btn-multicolor text-ink",
   GEL_POLISH: "btn-multicolor text-ink",
+  COCKTAILS: "btn-multicolor text-ink",
 };
 
-const categorySlug: Record<Category, string> = { CERAMICS: "ceramics", GEL_POLISH: "gel-polish" };
-const basePath: Record<Category, string> = { CERAMICS: "/ceramics", GEL_POLISH: "/gel-polish" };
+const categorySlug: Record<Category, string> = { CERAMICS: "ceramics", GEL_POLISH: "gel-polish", COCKTAILS: "cocktails" };
+const basePath: Record<Category, string> = { CERAMICS: "/ceramics", GEL_POLISH: "/gel-polish", COCKTAILS: "/cocktails" };
+const patternKey: Record<Category, "ceramics" | "gel" | "cocktails"> = {
+  CERAMICS: "ceramics",
+  GEL_POLISH: "gel",
+  COCKTAILS: "cocktails",
+};
 
 export async function CategoryPage({ category, weekParam }: { category: Category; weekParam?: string }) {
   const weekStart = parseWeekParam(weekParam);
@@ -32,7 +38,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
 
   return (
     <div className="flex flex-col gap-8 py-4">
-      <PatternBackground pattern={category === "CERAMICS" ? "ceramics" : "gel"} />
+      <PatternBackground pattern={patternKey[category]} />
       <section>
         <h2 className="mb-3 inline-block rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">מחירון</h2>
         <div className="flex flex-col gap-3">

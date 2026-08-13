@@ -6,7 +6,7 @@ import { createSlots, cancelSlot } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל" } as const;
+const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל", COCKTAILS: "קוקטיילים" } as const;
 
 export default async function AdminSlotsPage() {
   const [slots, services] = await Promise.all([

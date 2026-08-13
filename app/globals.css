@@ -84,6 +84,10 @@ body {
   background-image: url("/patterns/wavy-photo.webp");
   background-size: 300px 333px;
 }
+.bg-pattern-cocktails {
+  background-image: url("/patterns/cocktails-photo.webp");
+  background-size: 260px 288px;
+}
 
 /*
  * Shared button style: solid opaque white with a thin border that cycles

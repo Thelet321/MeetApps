@@ -5,7 +5,7 @@ import { createService, toggleServiceActive } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל" } as const;
+const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל", COCKTAILS: "קוקטיילים" } as const;
 
 export default async function AdminServicesPage() {
   const services = await prisma.service.findMany({ orderBy: [{ category: "asc" }, { priceAgorot: "asc" }] });
@@ -56,6 +56,7 @@ export default async function AdminServicesPage() {
           <select name="category" className="rounded-xl border border-zinc-200 p-2.5" required>
             <option value="CERAMICS">קרמיקה</option>
             <option value="GEL_POLISH">לק ג&apos;ל</option>
+            <option value="COCKTAILS">קוקטיילים</option>
           </select>
           <input name="name" placeholder="שם השירות" required className="rounded-xl border border-zinc-200 p-2.5" />
           <input

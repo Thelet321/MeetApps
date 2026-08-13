@@ -4,6 +4,7 @@ import type { Category } from "@/app/generated/prisma/client";
 const themeClasses: Record<Category, string> = {
   CERAMICS: "border-gel-200 bg-gel-50",
   GEL_POLISH: "border-gel-200 bg-gel-50",
+  COCKTAILS: "border-gel-200 bg-gel-50",
 };
 
 export function ServiceCard({

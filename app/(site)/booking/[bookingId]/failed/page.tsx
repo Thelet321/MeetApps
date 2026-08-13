@@ -1,5 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import type { Category } from "@/app/generated/prisma/client";
+
+const categoryHref: Record<Category, string> = {
+  CERAMICS: "/ceramics",
+  GEL_POLISH: "/gel-polish",
+  COCKTAILS: "/cocktails",
+};
 
 export default async function BookingFailedPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { bookingId } = await params;
@@ -7,7 +14,7 @@ export default async function BookingFailedPage({ params }: { params: Promise<{ 
     where: { id: bookingId },
     select: { timeSlot: { select: { category: true } } },
   });
-  const backHref = booking?.timeSlot.category === "GEL_POLISH" ? "/gel-polish" : "/ceramics";
+  const backHref = booking ? categoryHref[booking.timeSlot.category] : "/ceramics";
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm">

@@ -17,6 +17,7 @@ datasource db {
 enum Category {
   CERAMICS
   GEL_POLISH
+  COCKTAILS
 }
 
 enum SlotStatus {
