@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getProviderByName } from "@/lib/payments";
+import { getPaymentProvider, getProviderByName } from "@/lib/payments";
 import { computePunchCardExpiry } from "@/lib/bookings/punch-cards";
 import { computeSubscriptionEndDate } from "@/lib/bookings/subscriptions";
 import type { PaymentMethod } from "@/app/generated/prisma/client";
@@ -15,6 +15,17 @@ import type { PaymentMethod } from "@/app/generated/prisma/client";
  */
 export async function POST(request: Request, { params }: { params: Promise<{ provider: string }> }) {
   const { provider: providerName } = await params;
+
+  // The URL segment must match whichever provider is actually configured —
+  // without this check, MockPaymentProvider.verifyStatus() (which just
+  // trusts the request body's claimed outcome, since it has no real
+  // external system to check against) would let anyone complete any
+  // pending payment for free by POSTing straight to
+  // /api/payments/webhook/mock, regardless of the real PAYMENT_PROVIDER.
+  if (getPaymentProvider().name.toLowerCase() !== providerName) {
+    return NextResponse.json({ error: "Provider not active" }, { status: 404 });
+  }
+
   const body = await request.json().catch(() => null);
 
   if (!body?.paymentId || typeof body.paymentId !== "string") {

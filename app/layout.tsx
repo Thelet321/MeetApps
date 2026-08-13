@@ -9,7 +9,7 @@ const heebo = Heebo({
 
 export const metadata: Metadata = {
   title: "MeetApps - הרשמה לחוגים",
-  description: "הרשמה וקביעת תור לחוגים, כרגע קרמיקה ולק ג'ל",
+  description: "הרשמה וקביעת תור לחוגים - קרמיקה, לק ג'ל וקוקטיילים",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -14,7 +14,10 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
   const password = String(formData.get("password") ?? "");
 
   const admin = await prisma.adminUser.findUnique({ where: { email } });
-  const isValid = admin ? await verifyPassword(password, admin.passwordHash) : false;
+  // Always run bcrypt.compare, even when no account matches — otherwise a
+  // nonexistent email returns instantly while a real one takes bcrypt's
+  // ~100-300ms, letting an attacker enumerate valid emails from timing.
+  const isValid = await verifyPassword(password, admin?.passwordHash);
 
   if (!admin || !isValid) {
     return { error: "אימייל או סיסמה שגויים" };
