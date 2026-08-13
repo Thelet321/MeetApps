@@ -2,7 +2,7 @@ import { PriceTag } from "@/components/PriceTag";
 import type { Category } from "@/app/generated/prisma/client";
 
 const themeClasses: Record<Category, string> = {
-  CERAMICS: "border-ceramics-200 bg-ceramics-50",
+  CERAMICS: "border-gel-200 bg-gel-50",
   GEL_POLISH: "border-gel-200 bg-gel-50",
 };
 

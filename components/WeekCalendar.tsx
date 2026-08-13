@@ -17,7 +17,7 @@ const MAX_WEEKS_BACK = 1;
 const MAX_WEEKS_FORWARD = 53;
 
 const dayHeaderTheme: Record<Category, string> = {
-  CERAMICS: "bg-ceramics-100",
+  CERAMICS: "bg-gel-100",
   GEL_POLISH: "bg-gel-100",
 };
 
