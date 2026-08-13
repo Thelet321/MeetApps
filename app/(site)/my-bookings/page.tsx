@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
+import { PatternBackground } from "@/components/PatternBackground";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function MyBookingsPage() {
 
   return (
     <div className="flex flex-col gap-8 py-4">
+      <PatternBackground pattern="wavy" />
       <h1 className="text-lg font-bold text-ink">ההרשמות שלי</h1>
 
       {pendingPurchaseDetails.length > 0 && (

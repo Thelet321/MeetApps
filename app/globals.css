@@ -70,3 +70,17 @@ body {
   direction: ltr;
   text-align: right;
 }
+
+/* Subtle, low-opacity decorative tiled backgrounds — see components/PatternBackground.tsx */
+.bg-pattern-ceramics {
+  background-image: url("/patterns/ceramics.svg");
+  background-size: 220px 220px;
+}
+.bg-pattern-gel {
+  background-image: url("/patterns/gel.svg");
+  background-size: 200px 200px;
+}
+.bg-pattern-wavy {
+  background-image: url("/patterns/wavy.svg");
+  background-size: 200px 80px;
+}

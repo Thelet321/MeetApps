@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <g id="bottle">
+      <rect x="-5" y="-4" width="10" height="8" rx="1.5" />
+      <path d="M -8,4 C -9,4 -9,20 -8,22 C -7,24 7,24 8,22 C 9,20 9,4 8,4 Z" />
+    </g>
+  </defs>
+  <g fill="#cf3684" fill-opacity="0.10">
+    <use href="#bottle" transform="translate(35,40) scale(1.4)" />
+    <use href="#bottle" transform="translate(140,55) scale(1) rotate(-10)" />
+    <use href="#bottle" transform="translate(85,130) scale(1.2) rotate(8)" />
+    <use href="#bottle" transform="translate(170,160) scale(0.9) rotate(-6)" />
+    <use href="#bottle" transform="translate(15,165) scale(0.8) rotate(12)" />
+  </g>
+</svg>

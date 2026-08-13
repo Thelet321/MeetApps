@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getServices, getSlotsInRange, getPunchCardTypes, getSubscriptionTypes } from "@/lib/catalog";
+import { PatternBackground } from "@/components/PatternBackground";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WeekCalendar } from "@/components/WeekCalendar";
 import { PriceTag } from "@/components/PriceTag";
@@ -31,6 +32,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
 
   return (
     <div className="flex flex-col gap-8 py-4">
+      <PatternBackground pattern={category === "CERAMICS" ? "ceramics" : "gel"} />
       <section>
         <h2 className="mb-3 text-lg font-bold text-ink">מחירון</h2>
         <div className="flex flex-col gap-3">

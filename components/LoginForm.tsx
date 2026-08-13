@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signup, login, type AuthFormState } from "@/app/(site)/login/actions";
+import { PatternBackground } from "@/components/PatternBackground";
 
 const initialState: AuthFormState = {};
 
@@ -12,6 +13,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
 
   return (
     <div className="flex flex-col items-center gap-5 py-4">
+      <PatternBackground pattern="wavy" />
       <div className="flex gap-2 rounded-full bg-white/70 p-1.5">
         <button
           type="button"
