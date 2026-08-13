@@ -13,8 +13,8 @@ interface PunchCardOption {
 }
 
 const submitButtonTheme: Record<Category, string> = {
-  CERAMICS: "bg-ceramics-400 text-ink hover:bg-ceramics-500",
-  GEL_POLISH: "bg-gel-500 text-white hover:bg-gel-600",
+  CERAMICS: "bg-white border-2 border-ceramics-500 text-ceramics-700 hover:bg-ceramics-50",
+  GEL_POLISH: "bg-white border-2 border-gel-500 text-gel-700 hover:bg-gel-50",
 };
 
 export function BookingForm({

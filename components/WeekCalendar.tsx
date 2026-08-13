@@ -22,8 +22,13 @@ const dayHeaderTheme: Record<Category, string> = {
 };
 
 const bookButtonTheme: Record<Category, string> = {
-  CERAMICS: "bg-ceramics-400 text-ink hover:bg-ceramics-500",
-  GEL_POLISH: "bg-gel-500 text-white hover:bg-gel-600",
+  CERAMICS: "bg-white border border-ceramics-500 text-ceramics-700 hover:bg-ceramics-50",
+  GEL_POLISH: "bg-white border border-gel-500 text-gel-700 hover:bg-gel-50",
+};
+
+const emptyDayLabel: Record<Category, string> = {
+  CERAMICS: "אין שיעורים",
+  GEL_POLISH: "אין תורים",
 };
 
 function dayKey(date: LocalDate): string {
@@ -59,7 +64,7 @@ export function WeekCalendar({
   const canGoForward = weekOffset < MAX_WEEKS_FORWARD;
 
   return (
-    <div>
+    <div className="rounded-2xl bg-white/70 p-3 backdrop-blur-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
         {canGoBack ? (
           <Link
@@ -96,7 +101,7 @@ export function WeekCalendar({
                 <p className="font-bold text-ink">{day.day}</p>
               </div>
               {daySlots.length === 0 ? (
-                <p className="py-2 text-center text-xs text-ink-muted">אין שיעורים</p>
+                <p className="py-2 text-center text-xs text-ink-muted">{emptyDayLabel[category]}</p>
               ) : (
                 daySlots.map((slot) => {
                   const isBookable = !slot.isPast && slot.availableSeats > 0;

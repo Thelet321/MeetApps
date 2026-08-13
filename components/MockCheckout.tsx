@@ -38,14 +38,14 @@ export function MockCheckout({
         <button
           onClick={() => resolve("success", "BIT")}
           disabled={submitting !== null}
-          className="rounded-full bg-ceramics-400 px-6 py-3 font-semibold text-ink disabled:opacity-50"
+          className="rounded-full border-2 border-ceramics-500 bg-white px-6 py-3 font-semibold text-ceramics-700 disabled:opacity-50"
         >
           {submitting === "success" ? "מעבד…" : "שלם בביט (הדמיה)"}
         </button>
         <button
           onClick={() => resolve("success", "CREDIT_CARD")}
           disabled={submitting !== null}
-          className="rounded-full bg-gel-500 px-6 py-3 font-semibold text-white disabled:opacity-50"
+          className="rounded-full border-2 border-gel-500 bg-white px-6 py-3 font-semibold text-gel-700 disabled:opacity-50"
         >
           {submitting === "success" ? "מעבד…" : "שלם באשראי (הדמיה)"}
         </button>

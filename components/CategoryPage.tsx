@@ -9,8 +9,8 @@ import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import type { Category } from "@/app/generated/prisma/client";
 
 const punchCardButtonTheme: Record<Category, string> = {
-  CERAMICS: "bg-ceramics-100 text-ceramics-700 hover:bg-ceramics-200",
-  GEL_POLISH: "bg-gel-100 text-gel-700 hover:bg-gel-200",
+  CERAMICS: "bg-white border-2 border-ceramics-500 text-ceramics-700 hover:bg-ceramics-50",
+  GEL_POLISH: "bg-white border-2 border-gel-500 text-gel-700 hover:bg-gel-50",
 };
 
 const categorySlug: Record<Category, string> = { CERAMICS: "ceramics", GEL_POLISH: "gel-polish" };

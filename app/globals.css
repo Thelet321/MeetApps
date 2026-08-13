@@ -1,34 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  /* Solid baby-pink page background (no gradient) */
-  --background: #fdeaf2;
+  /* White/cream page background — matches the cream/brown/red pattern art */
+  --background: #faf6ee;
   --foreground: #4a3b31;
 
-  /* Banana-yellow accents */
-  --color-ceramics-50: #fffdf5;
-  --color-ceramics-100: #fef6d8;
-  --color-ceramics-200: #fdecac;
-  --color-ceramics-300: #fce07a;
-  --color-ceramics-400: #fcd34d;
-  --color-ceramics-500: #f0bb1f;
-  --color-ceramics-600: #cf9a12;
-  --color-ceramics-700: #a3760c;
+  /* Warm tan/brown accents (ceramics) */
+  --color-ceramics-50: #faf6ee;
+  --color-ceramics-100: #f0e4c8;
+  --color-ceramics-200: #e3cfa0;
+  --color-ceramics-300: #d4b378;
+  --color-ceramics-400: #c39456;
+  --color-ceramics-500: #a97a3f;
+  --color-ceramics-600: #8a5f2f;
+  --color-ceramics-700: #6b4a26;
 
-  /* Baby-pink accents (a touch deeper than the page background, for contrast on white cards) */
-  --color-gel-50: #fff5fa;
-  --color-gel-100: #fde1ee;
-  --color-gel-200: #fbc0dd;
-  --color-gel-300: #f899c8;
-  --color-gel-400: #f472b6;
-  --color-gel-500: #e94f9e;
-  --color-gel-600: #cf3684;
-  --color-gel-700: #a52867;
+  /* Rust-red accents (gel-polish) */
+  --color-gel-50: #fbeee9;
+  --color-gel-100: #f3d2c4;
+  --color-gel-200: #e8ac95;
+  --color-gel-300: #db8163;
+  --color-gel-400: #c85f3f;
+  --color-gel-500: #a8402c;
+  --color-gel-600: #8a3021;
+  --color-gel-700: #6b2418;
 
   --color-ink: #4a3b31;
   --color-ink-muted: #8a7a6d;
   --color-card: #ffffff;
-  --color-cream: #fdeaf2;
+  --color-cream: #faf6ee;
 }
 
 @theme inline {
