@@ -41,7 +41,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       <PatternBackground pattern={patternKey[category]} />
       <section>
         <h2 className="mb-3 inline-block rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">מחירון</h2>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 rounded-2xl bg-white/70 p-3 backdrop-blur-sm">
           {services.map((service) => (
             <ServiceCard
               key={service.id}
@@ -49,7 +49,6 @@ export async function CategoryPage({ category, weekParam }: { category: Category
               description={service.description}
               priceAgorot={service.priceAgorot}
               durationMinutes={service.durationMinutes}
-              category={service.category}
             />
           ))}
           {services.length === 0 && (
@@ -59,7 +58,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       </section>
 
       {punchCardTypes.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
+        <section className="rounded-2xl bg-gel-100 p-4">
           <h2 className="mb-2 text-lg font-bold text-ink">כרטיסיות</h2>
           <ul className="flex flex-col gap-2">
             {punchCardTypes.map((card) => (
@@ -84,7 +83,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       )}
 
       {subscriptionTypes.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
+        <section className="rounded-2xl bg-gel-100 p-4">
           <h2 className="mb-2 text-lg font-bold text-ink">חוגים קבועים</h2>
           <ul className="flex flex-col gap-2">
             {subscriptionTypes.map((sub) => (
