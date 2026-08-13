@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80" viewBox="0 0 200 80">
-  <g fill="none" stroke="#8fb8de" stroke-width="3" stroke-opacity="0.16" stroke-linecap="round">
-    <path d="M -10,15 Q 15,-5 40,15 T 90,15 T 140,15 T 190,15 T 210,15" />
-    <path d="M -10,45 Q 15,25 40,45 T 90,45 T 140,45 T 190,45 T 210,45" />
-    <path d="M -10,70 Q 15,50 40,70 T 90,70 T 140,70 T 190,70 T 210,70" />
-  </g>
-</svg>
