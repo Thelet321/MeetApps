@@ -31,7 +31,7 @@ const bookButtonTheme: Record<Category, string> = {
 const emptyDayLabel: Record<Category, string> = {
   CERAMICS: "אין שיעורים",
   GEL_POLISH: "אין תורים",
-  COCKTAILS: "אין שיעורים",
+  COCKTAILS: "אין סדנאות",
 };
 
 function dayKey(date: LocalDate): string {
