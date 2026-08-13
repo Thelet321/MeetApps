@@ -64,7 +64,7 @@ export function WeekCalendar({
   const canGoForward = weekOffset < MAX_WEEKS_FORWARD;
 
   return (
-    <div>
+    <div className="rounded-2xl bg-white/70 p-3 backdrop-blur-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
         {canGoBack ? (
           <Link
