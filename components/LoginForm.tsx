@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { signup, login, type AuthFormState } from "@/app/(site)/login/actions";
 import { PatternBackground } from "@/components/PatternBackground";
 
@@ -68,6 +69,9 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
               className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
             />
           </div>
+          <Link href="/forgot-password" className="-mt-2 text-sm text-ink-muted underline">
+            שכחתי סיסמה
+          </Link>
           {loginState.error && <p className="text-sm text-red-600">{loginState.error}</p>}
           <button
             type="submit"

@@ -22,3 +22,18 @@ export const loginSchema = z.object({
   email: z.email("כתובת אימייל לא תקינה"),
   password: z.string().min(1, "יש להזין סיסמה"),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.email("כתובת אימייל לא תקינה"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1),
+    newPassword: z.string().min(8, "הסיסמה חייבת להכיל לפחות 8 תווים"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "הסיסמאות אינן תואמות",
+    path: ["confirmPassword"],
+  });

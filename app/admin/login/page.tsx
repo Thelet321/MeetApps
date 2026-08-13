@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { login, type LoginState } from "./actions";
 
 const initialState: LoginState = {};
@@ -42,6 +43,9 @@ export default function AdminLoginPage() {
             className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
           />
         </div>
+        <Link href="/admin/forgot-password" className="-mt-2 text-sm text-ink-muted underline">
+          שכחתי סיסמה
+        </Link>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
         <button
           type="submit"

@@ -71,10 +71,30 @@ enum PaymentStatus {
 }
 
 model AdminUser {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
+  id                  String                @id @default(cuid())
+  email               String                @unique
+  passwordHash        String
+  createdAt           DateTime              @default(now())
+  passwordResetTokens PasswordResetToken[]
+}
+
+// Shared by both the admin and customer forgot-password flows — exactly one
+// of customerId/adminUserId is set per row. tokenHash stores a sha256 of the
+// random token emailed to the user, never the raw token itself, so a DB leak
+// alone can't be used to reset anyone's password.
+model PasswordResetToken {
+  id          String     @id @default(cuid())
+  tokenHash   String     @unique
+  customerId  String?
+  customer    Customer?  @relation(fields: [customerId], references: [id])
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([customerId])
+  @@index([adminUserId])
 }
 
 model Service {
@@ -129,6 +149,7 @@ model Customer {
   bookings      Booking[]
   punchCards    PunchCard[]
   subscriptions Subscription[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Booking {
