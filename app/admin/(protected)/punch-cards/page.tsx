@@ -111,6 +111,10 @@ export default async function AdminPunchCardsPage() {
             required
             className="ltr-field rounded-xl border border-zinc-200 p-2.5"
           />
+          <select name="method" required className="rounded-xl border border-zinc-200 p-2.5 sm:col-span-2">
+            <option value="CASH">התקבל במזומן</option>
+            <option value="BIT">התקבל בביט</option>
+          </select>
           <button type="submit" className="rounded-full bg-ceramics-400 px-6 py-2.5 font-semibold text-ink sm:col-span-2">
             הנפקה
           </button>

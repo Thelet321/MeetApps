@@ -6,6 +6,7 @@ import { requireAdminSession } from "@/lib/auth/session";
 import { slotFormSchema } from "@/lib/validation/admin";
 import { zonedTimeToUtc, addCalendarDays } from "@/lib/time";
 import { activeBookingFilter } from "@/lib/bookings/availability";
+import { refundPunchCardSession } from "@/lib/bookings/punch-cards";
 
 export async function createSlots(formData: FormData) {
   await requireAdminSession();
@@ -44,6 +45,7 @@ export async function createSlots(formData: FormData) {
   revalidatePath("/admin/slots");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 export async function cancelSlot(formData: FormData) {
@@ -54,13 +56,27 @@ export async function cancelSlot(formData: FormData) {
     await tx.timeSlot.update({ where: { id }, data: { status: "CANCELLED" } });
     // Release anyone holding/confirmed on this slot — the admin is responsible
     // for contacting affected customers; this only frees the seat/DB state.
-    await tx.booking.updateMany({
+    const affectedBookings = await tx.booking.findMany({
       where: { timeSlotId: id, ...activeBookingFilter() },
-      data: { status: "CANCELLED", cancelledReason: "המועד בוטל על ידי בעלת העסק" },
+      select: { id: true, punchCardId: true },
     });
+    for (const booking of affectedBookings) {
+      await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: "CANCELLED", cancelledReason: "המועד בוטל על ידי בעלת העסק" },
+      });
+      // Without this, a customer who paid with a punch card for a slot the
+      // owner then cancels loses that session permanently — cancelBooking
+      // (the single-booking path) already refunds it; bulk-cancelling a
+      // whole slot must do the same for every affected booking.
+      if (booking.punchCardId) {
+        await refundPunchCardSession(tx, booking.punchCardId);
+      }
+    }
   });
 
   revalidatePath("/admin/slots");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }

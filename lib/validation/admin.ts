@@ -7,7 +7,7 @@ export const serviceFormSchema = z.object({
   name: z.string().trim().min(2),
   description: z.string().trim().optional(),
   priceShekels: z.coerce.number().positive(),
-  durationMinutes: z.coerce.number().int().positive(),
+  durationMinutes: z.coerce.number().int().min(15, "משך השירות חייב להיות לפחות 15 דקות"),
 });
 
 // Category is intentionally not editable — existing TimeSlots snapshot the
@@ -16,7 +16,7 @@ export const serviceUpdateFormSchema = z.object({
   name: z.string().trim().min(2),
   description: z.string().trim().optional(),
   priceShekels: z.coerce.number().positive(),
-  durationMinutes: z.coerce.number().int().positive(),
+  durationMinutes: z.coerce.number().int().min(15, "משך השירות חייב להיות לפחות 15 דקות"),
 });
 
 export const slotFormSchema = z.object({

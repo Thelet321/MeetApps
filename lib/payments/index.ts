@@ -7,9 +7,19 @@ let cached: PaymentProvider | undefined;
 
 export function getPaymentProvider(): PaymentProvider {
   if (!cached) {
-    if (process.env.PAYMENT_PROVIDER === "grow") cached = new GrowPaymentProvider();
-    else if (process.env.PAYMENT_PROVIDER === "manual") cached = new ManualPaymentProvider();
-    else cached = new MockPaymentProvider();
+    const configured = process.env.PAYMENT_PROVIDER;
+    if (configured === "grow") cached = new GrowPaymentProvider();
+    else if (configured === "manual") cached = new ManualPaymentProvider();
+    else if (configured === "mock") cached = new MockPaymentProvider();
+    else {
+      // Fail closed rather than silently falling back to Mock — an unset or
+      // mistyped PAYMENT_PROVIDER in production would otherwise make every
+      // booking/purchase completable for free via the mock webhook, with no
+      // real payment ever collected.
+      throw new Error(
+        `PAYMENT_PROVIDER must be set to "mock", "manual", or "grow" (got: ${JSON.stringify(configured)})`,
+      );
+    }
   }
   return cached;
 }

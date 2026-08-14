@@ -30,6 +30,7 @@ export async function createService(formData: FormData) {
   revalidatePath("/admin/services");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 export async function toggleServiceActive(formData: FormData) {
@@ -41,6 +42,7 @@ export async function toggleServiceActive(formData: FormData) {
   revalidatePath("/admin/services");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 export async function updateService(formData: FormData) {
@@ -66,6 +68,7 @@ export async function updateService(formData: FormData) {
   revalidatePath("/admin/services");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
   redirect("/admin/services");
 }
 
@@ -95,5 +98,6 @@ export async function deleteService(formData: FormData) {
   revalidatePath("/admin/services");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
   redirect("/admin/services");
 }

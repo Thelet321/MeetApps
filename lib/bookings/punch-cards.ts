@@ -1,8 +1,25 @@
 import { prisma } from "@/lib/db";
 import { applyDiscount, isCouponCurrentlyValid } from "@/lib/bookings/pricing";
 import { getPaymentProvider } from "@/lib/payments";
-import type { Category } from "@/app/generated/prisma/client";
+import type { Category, Prisma } from "@/app/generated/prisma/client";
 import { BookingError } from "@/lib/bookings/holds";
+
+/**
+ * Gives back a session consumed by a booking that's being cancelled — shared
+ * by cancelling a single booking and bulk-cancelling every booking on a slot,
+ * so both paths agree on the refund (previously only the single-booking path
+ * did this, silently losing a paid-for session whenever the owner cancelled
+ * an entire slot instead of one booking at a time).
+ */
+export async function refundPunchCardSession(tx: Prisma.TransactionClient, punchCardId: string): Promise<void> {
+  const card = await tx.punchCard.update({
+    where: { id: punchCardId },
+    data: { remainingSessions: { increment: 1 } },
+  });
+  if (card.status === "DEPLETED" && card.remainingSessions > 0) {
+    await tx.punchCard.update({ where: { id: card.id }, data: { status: "ACTIVE" } });
+  }
+}
 
 export interface CreatePunchCardIntentInput {
   punchCardTypeId: string;

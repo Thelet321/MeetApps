@@ -61,7 +61,8 @@ export function PaymentStatusPoller({
 
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-ceramics-300 border-t-transparent" />
+      {/* Neutral, not category-tinted — this screen is shared across ceramics/gel-polish/cocktails. */}
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-ink/15 border-t-ink" />
       <p className="text-ink">{pendingMessage}</p>
       {timedOut && (
         <p className="text-sm text-ink-muted">

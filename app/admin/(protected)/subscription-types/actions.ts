@@ -29,6 +29,7 @@ export async function createSubscriptionType(formData: FormData) {
   revalidatePath("/admin/subscription-types");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 export async function toggleSubscriptionTypeActive(formData: FormData) {
@@ -39,4 +40,5 @@ export async function toggleSubscriptionTypeActive(formData: FormData) {
   revalidatePath("/admin/subscription-types");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }

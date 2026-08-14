@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getPaymentProvider, getProviderByName } from "@/lib/payments";
 import { computePunchCardExpiry } from "@/lib/bookings/punch-cards";
 import { computeSubscriptionEndDate } from "@/lib/bookings/subscriptions";
+import { incrementCouponUseIfAllowed } from "@/lib/bookings/pricing";
 import type { PaymentMethod } from "@/app/generated/prisma/client";
 
 /**
@@ -57,12 +58,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
 
     if (outcome === "COMPLETED") {
       if (current.bookingId) {
-        const booking = await tx.booking.update({
-          where: { id: current.bookingId },
-          data: { status: "CONFIRMED", paymentMethod: method, holdExpiresAt: null },
-        });
-        if (booking.couponId) {
-          await tx.coupon.update({ where: { id: booking.couponId }, data: { usesCount: { increment: 1 } } });
+        const existingBooking = await tx.booking.findUniqueOrThrow({ where: { id: current.bookingId } });
+        // Only confirm a booking that's still actually waiting on this
+        // payment. A payment can complete "late" — after its 15-minute
+        // (or, in manual/Bit mode, 7-day) hold already lapsed and the seat
+        // was lazily expired or given away, or after the owner explicitly
+        // cancelled the slot/booking herself — and blindly forcing it back
+        // to CONFIRMED here would double-book the seat or silently reverse
+        // her cancellation. The payment is still recorded COMPLETED above so
+        // the money is accounted for and visible on the payments ledger for
+        // manual reconciliation (e.g. refunding or rebooking the customer).
+        if (existingBooking.status === "PENDING_PAYMENT") {
+          const booking = await tx.booking.update({
+            where: { id: current.bookingId },
+            data: { status: "CONFIRMED", paymentMethod: method, holdExpiresAt: null },
+          });
+          if (booking.couponId) {
+            await incrementCouponUseIfAllowed(tx, booking.couponId);
+          }
         }
       } else if (current.intentPunchCardTypeId && current.intentCustomerId) {
         const punchCardType = await tx.punchCardType.findUniqueOrThrow({
@@ -85,7 +98,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
           data: { punchCardId: punchCard.id, method },
         });
         if (current.intentCouponId) {
-          await tx.coupon.update({ where: { id: current.intentCouponId }, data: { usesCount: { increment: 1 } } });
+          await incrementCouponUseIfAllowed(tx, current.intentCouponId);
         }
       } else if (current.intentSubscriptionTypeId && current.intentCustomerId) {
         const subscriptionType = await tx.subscriptionType.findUniqueOrThrow({
@@ -107,7 +120,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
           data: { subscriptionId: subscription.id, method },
         });
         if (current.intentCouponId) {
-          await tx.coupon.update({ where: { id: current.intentCouponId }, data: { usesCount: { increment: 1 } } });
+          await incrementCouponUseIfAllowed(tx, current.intentCouponId);
         }
       }
     } else if (outcome === "FAILED" && current.bookingId) {

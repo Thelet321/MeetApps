@@ -22,35 +22,45 @@ export async function issuePunchCard(formData: FormData) {
     customerName: formData.get("customerName"),
     customerPhone: formData.get("customerPhone"),
   });
+  const method = formData.get("method") === "BIT" ? "BIT" : "CASH";
 
-  const punchCardType = await prisma.punchCardType.findUniqueOrThrow({ where: { id: parsed.punchCardTypeId } });
+  await prisma.$transaction(async (tx) => {
+    const punchCardType = await tx.punchCardType.findUniqueOrThrow({ where: { id: parsed.punchCardTypeId } });
 
-  const customer = await prisma.customer.upsert({
-    where: { phone: parsed.customerPhone },
-    update: { name: parsed.customerName },
-    create: { name: parsed.customerName, phone: parsed.customerPhone },
-  });
+    const existing = await tx.customer.findUnique({ where: { phone: parsed.customerPhone } });
+    // Don't silently overwrite the name on an account that's already
+    // self-registered online (has a passwordHash) — the owner typing a
+    // nickname or misremembered spelling here shouldn't clobber a name the
+    // customer set for herself. A phone-only walk-in record (no
+    // passwordHash yet) is still safe to keep in sync with what the owner
+    // types, since she's the only one who's ever set it.
+    const customer = existing
+      ? existing.passwordHash
+        ? existing
+        : await tx.customer.update({ where: { id: existing.id }, data: { name: parsed.customerName } })
+      : await tx.customer.create({ data: { name: parsed.customerName, phone: parsed.customerPhone } });
 
-  const issuedAt = new Date();
-  const punchCard = await prisma.punchCard.create({
-    data: {
-      customerId: customer.id,
-      punchCardTypeId: punchCardType.id,
-      totalSessions: punchCardType.sessionCount,
-      remainingSessions: punchCardType.sessionCount,
-      issuedAt,
-      expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
-    },
-  });
+    const issuedAt = new Date();
+    const punchCard = await tx.punchCard.create({
+      data: {
+        customerId: customer.id,
+        punchCardTypeId: punchCardType.id,
+        totalSessions: punchCardType.sessionCount,
+        remainingSessions: punchCardType.sessionCount,
+        issuedAt,
+        expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
+      },
+    });
 
-  await prisma.payment.create({
-    data: {
-      provider: getPaymentProvider().name,
-      amountAgorot: punchCardType.priceAgorot,
-      method: "CASH",
-      status: "COMPLETED",
-      punchCardId: punchCard.id,
-    },
+    await tx.payment.create({
+      data: {
+        provider: getPaymentProvider().name,
+        amountAgorot: punchCardType.priceAgorot,
+        method,
+        status: "COMPLETED",
+        punchCardId: punchCard.id,
+      },
+    });
   });
 
   revalidatePath("/admin/punch-cards");

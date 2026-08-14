@@ -22,36 +22,43 @@ export async function issueSubscription(formData: FormData) {
     customerName: formData.get("customerName"),
     customerPhone: formData.get("customerPhone"),
   });
+  const method = formData.get("method") === "BIT" ? "BIT" : "CASH";
 
-  const subscriptionType = await prisma.subscriptionType.findUniqueOrThrow({
-    where: { id: parsed.subscriptionTypeId },
-  });
+  await prisma.$transaction(async (tx) => {
+    const subscriptionType = await tx.subscriptionType.findUniqueOrThrow({
+      where: { id: parsed.subscriptionTypeId },
+    });
 
-  const customer = await prisma.customer.upsert({
-    where: { phone: parsed.customerPhone },
-    update: { name: parsed.customerName },
-    create: { name: parsed.customerName, phone: parsed.customerPhone },
-  });
+    const existing = await tx.customer.findUnique({ where: { phone: parsed.customerPhone } });
+    // Don't silently overwrite the name on an account that's already
+    // self-registered online (has a passwordHash) — see issuePunchCard for
+    // the same guard and its reasoning.
+    const customer = existing
+      ? existing.passwordHash
+        ? existing
+        : await tx.customer.update({ where: { id: existing.id }, data: { name: parsed.customerName } })
+      : await tx.customer.create({ data: { name: parsed.customerName, phone: parsed.customerPhone } });
 
-  const startDate = new Date();
-  const subscription = await prisma.subscription.create({
-    data: {
-      customerId: customer.id,
-      subscriptionTypeId: subscriptionType.id,
-      startDate,
-      endDate: computeSubscriptionEndDate(startDate, subscriptionType.durationDays),
-      priceChargedAgorot: subscriptionType.priceAgorot,
-    },
-  });
+    const startDate = new Date();
+    const subscription = await tx.subscription.create({
+      data: {
+        customerId: customer.id,
+        subscriptionTypeId: subscriptionType.id,
+        startDate,
+        endDate: computeSubscriptionEndDate(startDate, subscriptionType.durationDays),
+        priceChargedAgorot: subscriptionType.priceAgorot,
+      },
+    });
 
-  await prisma.payment.create({
-    data: {
-      provider: getPaymentProvider().name,
-      amountAgorot: subscriptionType.priceAgorot,
-      method: "CASH",
-      status: "COMPLETED",
-      subscriptionId: subscription.id,
-    },
+    await tx.payment.create({
+      data: {
+        provider: getPaymentProvider().name,
+        amountAgorot: subscriptionType.priceAgorot,
+        method,
+        status: "COMPLETED",
+        subscriptionId: subscription.id,
+      },
+    });
   });
 
   revalidatePath("/admin/subscriptions");

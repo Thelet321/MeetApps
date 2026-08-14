@@ -29,6 +29,7 @@ export async function createPunchCardType(formData: FormData) {
   revalidatePath("/admin/punch-card-types");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 export async function togglePunchCardTypeActive(formData: FormData) {
@@ -39,4 +40,5 @@ export async function togglePunchCardTypeActive(formData: FormData) {
   revalidatePath("/admin/punch-card-types");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }

@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { requireAdminSession } from "@/lib/auth/session";
 import { getEmailProvider } from "@/lib/email";
 import { paymentConfirmedEmail } from "@/lib/email/templates";
+import { incrementCouponUseIfAllowed } from "@/lib/bookings/pricing";
+import { refundPunchCardSession } from "@/lib/bookings/punch-cards";
 
 export async function cancelBooking(formData: FormData) {
   await requireAdminSession();
@@ -23,19 +25,14 @@ export async function cancelBooking(formData: FormData) {
     });
 
     if (booking.punchCardId) {
-      const card = await tx.punchCard.update({
-        where: { id: booking.punchCardId },
-        data: { remainingSessions: { increment: 1 } },
-      });
-      if (card.status === "DEPLETED" && card.remainingSessions > 0) {
-        await tx.punchCard.update({ where: { id: card.id }, data: { status: "ACTIVE" } });
-      }
+      await refundPunchCardSession(tx, booking.punchCardId);
     }
   });
 
   revalidatePath("/admin");
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
 }
 
 /** For a customer who paid outside the online gateway — cash in person, or a manual Bit transfer. */
@@ -50,6 +47,13 @@ export async function markBookingPaid(formData: FormData) {
     // booking twice (double-click, or clicking both the Bit and cash
     // buttons) would increment the coupon's usesCount an extra time.
     if (existing.status === "CONFIRMED") return existing;
+    // Only a still-pending hold can be confirmed — a booking the owner
+    // already cancelled (or one that lazily expired) must not be forced back
+    // to CONFIRMED, since its seat may have already been released to, or
+    // taken by, someone else.
+    if (existing.status !== "PENDING_PAYMENT") {
+      throw new Error("לא ניתן לאשר תשלום עבור הזמנה שבוטלה או שפג תוקפה");
+    }
 
     const booking = await tx.booking.update({
       where: { id },
@@ -61,7 +65,7 @@ export async function markBookingPaid(formData: FormData) {
       data: { status: "COMPLETED", method },
     });
     if (booking.couponId) {
-      await tx.coupon.update({ where: { id: booking.couponId }, data: { usesCount: { increment: 1 } } });
+      await incrementCouponUseIfAllowed(tx, booking.couponId);
     }
     return booking;
   });
