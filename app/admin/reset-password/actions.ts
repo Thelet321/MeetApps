@@ -23,7 +23,7 @@ export async function submitAdminPasswordReset(
     return { error: parsed.error.issues[0]?.message ?? "קלט לא תקין" };
   }
 
-  const consumed = await consumeResetToken(parsed.data.token);
+  const consumed = await consumeResetToken(parsed.data.token, "admin");
   if (!consumed?.adminUserId) {
     return { error: "הקישור פג תוקף או שכבר נעשה בו שימוש. אפשר לבקש קישור חדש." };
   }

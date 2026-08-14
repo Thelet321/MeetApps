@@ -23,7 +23,7 @@ export async function submitPasswordReset(
     return { error: parsed.error.issues[0]?.message ?? "קלט לא תקין" };
   }
 
-  const consumed = await consumeResetToken(parsed.data.token);
+  const consumed = await consumeResetToken(parsed.data.token, "customer");
   if (!consumed?.customerId) {
     return { error: "הקישור פג תוקף או שכבר נעשה בו שימוש. אפשר לבקש קישור חדש." };
   }
