@@ -81,16 +81,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
         const punchCardType = await tx.punchCardType.findUniqueOrThrow({
           where: { id: current.intentPunchCardTypeId },
         });
+        // Prefer the snapshot taken at purchase time over the type's current
+        // (possibly since-edited) values — falls back to live values only
+        // for Payments created before this snapshot existed.
+        const sessionCount = current.intentSessionCount ?? punchCardType.sessionCount;
+        const validityDays = current.intentValidityDays ?? punchCardType.validityDays;
         const issuedAt = new Date();
         const punchCard = await tx.punchCard.create({
           data: {
             customerId: current.intentCustomerId,
             punchCardTypeId: punchCardType.id,
-            totalSessions: punchCardType.sessionCount,
-            remainingSessions: punchCardType.sessionCount,
+            totalSessions: sessionCount,
+            remainingSessions: sessionCount,
             couponId: current.intentCouponId ?? undefined,
             issuedAt,
-            expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
+            expiresAt: computePunchCardExpiry(issuedAt, validityDays),
           },
         });
         await tx.payment.update({
@@ -104,13 +109,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
         const subscriptionType = await tx.subscriptionType.findUniqueOrThrow({
           where: { id: current.intentSubscriptionTypeId },
         });
+        const durationDays = current.intentDurationDays ?? subscriptionType.durationDays;
         const startDate = new Date();
         const subscription = await tx.subscription.create({
           data: {
             customerId: current.intentCustomerId,
             subscriptionTypeId: subscriptionType.id,
             startDate,
-            endDate: computeSubscriptionEndDate(startDate, subscriptionType.durationDays),
+            endDate: computeSubscriptionEndDate(startDate, durationDays),
             priceChargedAgorot: current.amountAgorot,
             couponId: current.intentCouponId ?? undefined,
           },

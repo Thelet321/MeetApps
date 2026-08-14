@@ -6,6 +6,7 @@ import { requireAdminSession } from "@/lib/auth/session";
 import { issuePunchCardFormSchema } from "@/lib/validation/admin";
 import { getPaymentProvider } from "@/lib/payments";
 import { computePunchCardExpiry } from "@/lib/bookings/punch-cards";
+import { incrementCouponUseIfAllowed } from "@/lib/bookings/pricing";
 import { getEmailProvider } from "@/lib/email";
 import { paymentConfirmedEmail } from "@/lib/email/templates";
 
@@ -86,16 +87,20 @@ export async function confirmPendingPunchCardPayment(formData: FormData) {
 
     const punchCardType = await tx.punchCardType.findUniqueOrThrow({ where: { id: payment.intentPunchCardTypeId } });
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: payment.intentCustomerId } });
+    // Prefer the snapshot taken at purchase time — see Payment.intentSessionCount
+    // in the schema for why (the type may have been edited since).
+    const sessionCount = payment.intentSessionCount ?? punchCardType.sessionCount;
+    const validityDays = payment.intentValidityDays ?? punchCardType.validityDays;
     const issuedAt = new Date();
     const punchCard = await tx.punchCard.create({
       data: {
         customerId: payment.intentCustomerId,
         punchCardTypeId: punchCardType.id,
-        totalSessions: punchCardType.sessionCount,
-        remainingSessions: punchCardType.sessionCount,
+        totalSessions: sessionCount,
+        remainingSessions: sessionCount,
         couponId: payment.intentCouponId ?? undefined,
         issuedAt,
-        expiresAt: computePunchCardExpiry(issuedAt, punchCardType.validityDays),
+        expiresAt: computePunchCardExpiry(issuedAt, validityDays),
       },
     });
 
@@ -105,7 +110,7 @@ export async function confirmPendingPunchCardPayment(formData: FormData) {
     });
 
     if (payment.intentCouponId) {
-      await tx.coupon.update({ where: { id: payment.intentCouponId }, data: { usesCount: { increment: 1 } } });
+      await incrementCouponUseIfAllowed(tx, payment.intentCouponId);
     }
 
     return { customer, punchCardType };

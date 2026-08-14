@@ -247,6 +247,17 @@ model Payment {
   intentPunchCardTypeId    String?
   intentSubscriptionTypeId String?
   intentCouponId           String?
+  // Snapshots of the PunchCardType/SubscriptionType's terms at the moment of
+  // purchase, same idea as amountAgorot above — punch-card-type/subscription-type
+  // rows can be edited by the admin (e.g. sessionCount or validityDays
+  // changed) while a Bit-transfer payment sits PENDING for up to 7 days, and
+  // without these the customer could end up issued fewer sessions or a
+  // shorter validity than what she actually paid for. Nullable because
+  // Payments created before this field existed won't have it — confirmation
+  // code falls back to the type's current value for those.
+  intentSessionCount       Int?
+  intentValidityDays       Int?
+  intentDurationDays       Int?
   rawWebhookPayload        String?
   createdAt                DateTime            @default(now())
   updatedAt                DateTime            @updatedAt

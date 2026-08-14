@@ -80,6 +80,11 @@ export async function createPunchCardPurchaseIntent(
       intentCustomerId: customer.id,
       intentPunchCardTypeId: punchCardType.id,
       intentCouponId: couponId,
+      // Locked in now so a later admin edit to this type's sessionCount/
+      // validityDays (a Bit-transfer confirmation can happen days later)
+      // can't under/over-deliver relative to what was actually paid for.
+      intentSessionCount: punchCardType.sessionCount,
+      intentValidityDays: punchCardType.validityDays,
     },
   });
 

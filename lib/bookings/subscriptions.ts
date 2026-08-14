@@ -60,6 +60,10 @@ export async function createSubscriptionPurchaseIntent(
       intentCustomerId: customer.id,
       intentSubscriptionTypeId: subscriptionType.id,
       intentCouponId: couponId,
+      // Locked in now so a later admin edit to this type's durationDays (a
+      // Bit-transfer confirmation can happen days later) can't shorten/
+      // lengthen what was actually paid for.
+      intentDurationDays: subscriptionType.durationDays,
     },
   });
 

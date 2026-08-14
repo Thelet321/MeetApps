@@ -6,6 +6,15 @@ import { issueSubscription, confirmPendingSubscriptionPayment } from "./actions"
 export const dynamic = "force-dynamic";
 
 export default async function AdminSubscriptionsPage() {
+  // Without this, a subscription past its endDate keeps showing "פעיל"
+  // (Active) here indefinitely — this page is the owner's authoritative view
+  // of who currently holds a valid pass, so it needs its own lazy-expiry
+  // sweep rather than relying on the customer happening to load /my-bookings.
+  await prisma.subscription.updateMany({
+    where: { status: "ACTIVE", endDate: { lt: new Date() } },
+    data: { status: "EXPIRED" },
+  });
+
   const [pendingPayments, subscriptions, types] = await Promise.all([
     prisma.payment.findMany({
       where: { status: "PENDING", intentSubscriptionTypeId: { not: null } },

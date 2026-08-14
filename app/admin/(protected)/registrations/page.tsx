@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
-import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
+import { formatHebrewDate, formatHebrewTime, parseLocalDateParam, localDateToUtcMidnight, localDateToEndOfDayUtc } from "@/lib/time";
 import type { Prisma } from "@/app/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -31,13 +31,15 @@ export default async function AdminRegistrationsPage({
   const { q, category, from, to } = await searchParams;
   const query = (q ?? "").trim();
 
+  // Interpreted as Israel-local day boundaries, not the server process's own
+  // timezone (which may be UTC in production) — otherwise "from"/"to" could
+  // silently exclude or include registrations from the wrong side of
+  // midnight relative to what the admin picked.
   const startAt: Prisma.DateTimeFilter = {};
-  if (from) startAt.gte = new Date(from);
-  if (to) {
-    const toEnd = new Date(to);
-    toEnd.setHours(23, 59, 59, 999);
-    startAt.lte = toEnd;
-  }
+  const fromLocal = parseLocalDateParam(from);
+  const toLocal = parseLocalDateParam(to);
+  if (fromLocal) startAt.gte = localDateToUtcMidnight(fromLocal);
+  if (toLocal) startAt.lte = localDateToEndOfDayUtc(toLocal);
 
   const where: Prisma.BookingWhereInput = {
     timeSlot: {

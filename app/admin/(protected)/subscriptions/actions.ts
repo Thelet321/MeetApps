@@ -6,6 +6,7 @@ import { requireAdminSession } from "@/lib/auth/session";
 import { issueSubscriptionFormSchema } from "@/lib/validation/admin";
 import { getPaymentProvider } from "@/lib/payments";
 import { computeSubscriptionEndDate } from "@/lib/bookings/subscriptions";
+import { incrementCouponUseIfAllowed } from "@/lib/bookings/pricing";
 import { getEmailProvider } from "@/lib/email";
 import { paymentConfirmedEmail } from "@/lib/email/templates";
 
@@ -86,13 +87,16 @@ export async function confirmPendingSubscriptionPayment(formData: FormData) {
       where: { id: payment.intentSubscriptionTypeId },
     });
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: payment.intentCustomerId } });
+    // Prefer the snapshot taken at purchase time — see Payment.intentDurationDays
+    // in the schema for why (the type may have been edited since).
+    const durationDays = payment.intentDurationDays ?? subscriptionType.durationDays;
     const startDate = new Date();
     const subscription = await tx.subscription.create({
       data: {
         customerId: payment.intentCustomerId,
         subscriptionTypeId: subscriptionType.id,
         startDate,
-        endDate: computeSubscriptionEndDate(startDate, subscriptionType.durationDays),
+        endDate: computeSubscriptionEndDate(startDate, durationDays),
         priceChargedAgorot: payment.amountAgorot,
         couponId: payment.intentCouponId ?? undefined,
       },
@@ -104,7 +108,7 @@ export async function confirmPendingSubscriptionPayment(formData: FormData) {
     });
 
     if (payment.intentCouponId) {
-      await tx.coupon.update({ where: { id: payment.intentCouponId }, data: { usesCount: { increment: 1 } } });
+      await incrementCouponUseIfAllowed(tx, payment.intentCouponId);
     }
 
     return { customer, subscriptionType };

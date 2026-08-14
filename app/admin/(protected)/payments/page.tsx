@@ -28,17 +28,32 @@ export default async function AdminPaymentsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const query = (q ?? "").trim().toLowerCase();
+  const query = (q ?? "").trim();
+
+  // Without a search term, cap at the 300 most recent for a snappy default
+  // view. With a search term, the filter must run at the database level
+  // across ALL completed payments (not just those 300) — searching by an
+  // older customer's name/phone/email previously returned nothing once the
+  // business passed 300 completed payments, even though the payment was
+  // real, because the old code fetched 300 first and only then filtered.
+  const customerMatch = query
+    ? { customer: { OR: [{ name: { contains: query } }, { phone: { contains: query } }, { email: { contains: query } }] } }
+    : undefined;
 
   const payments = await prisma.payment.findMany({
-    where: { status: "COMPLETED" },
+    where: {
+      status: "COMPLETED",
+      ...(customerMatch
+        ? { OR: [{ booking: customerMatch }, { punchCard: customerMatch }, { subscription: customerMatch }] }
+        : {}),
+    },
     include: {
       booking: { include: { customer: true, service: true } },
       punchCard: { include: { customer: true, punchCardType: true } },
       subscription: { include: { customer: true, subscriptionType: true } },
     },
     orderBy: { updatedAt: "desc" },
-    take: 300,
+    ...(query ? {} : { take: 300 }),
   });
 
   const rows: Row[] = payments.flatMap((payment) => {
@@ -65,18 +80,9 @@ export default async function AdminPaymentsPage({
     ];
   });
 
-  const filtered = query
-    ? rows.filter(
-        (row) =>
-          row.customerName.toLowerCase().includes(query) ||
-          row.customerPhone.toLowerCase().includes(query) ||
-          (row.customerEmail ?? "").toLowerCase().includes(query),
-      )
-    : rows;
-
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="mb-3 font-bold text-ink">תשלומים שהתקבלו ({filtered.length})</h2>
+      <h2 className="mb-3 font-bold text-ink">תשלומים שהתקבלו ({rows.length})</h2>
       <form method="GET" className="mb-4 flex gap-2">
         <input
           name="q"
@@ -103,7 +109,7 @@ export default async function AdminPaymentsPage({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
+            {rows.map((row) => (
               <tr key={row.paymentId} className="border-b border-zinc-100">
                 <td className="p-2 font-medium text-ink">{row.customerName}</td>
                 <td className="ltr-field p-2 text-ink-muted">{row.customerPhone}</td>
@@ -118,7 +124,7 @@ export default async function AdminPaymentsPage({
             ))}
           </tbody>
         </table>
-        {filtered.length === 0 && <p className="p-4 text-center text-sm text-ink-muted">לא נמצאו תשלומים.</p>}
+        {rows.length === 0 && <p className="p-4 text-center text-sm text-ink-muted">לא נמצאו תשלומים.</p>}
       </div>
     </section>
   );

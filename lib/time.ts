@@ -127,6 +127,18 @@ export function localDateToUtcMidnight(date: LocalDate): Date {
   return zonedTimeToUtc(date.year, date.month, date.day, 0, 0);
 }
 
+/** The last UTC instant (23:59:59.999) of a Y/M/D triple as observed in Israel's local time. */
+export function localDateToEndOfDayUtc(date: LocalDate): Date {
+  return new Date(localDateToUtcMidnight(addCalendarDays(date, 1)).getTime() - 1);
+}
+
+/** Parses a plain `yyyy-mm-dd` string (e.g. from <input type="date">) into a Y/M/D triple, or null if malformed/empty. */
+export function parseLocalDateParam(param: string | undefined | null): LocalDate | null {
+  if (!param || !/^\d{4}-\d{2}-\d{2}$/.test(param)) return null;
+  const [year, month, day] = param.split("-").map(Number);
+  return { year, month, day };
+}
+
 export function localDateToParam(date: LocalDate): string {
   return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
