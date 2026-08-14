@@ -10,7 +10,9 @@ export interface LoginState {
 }
 
 export async function login(_prevState: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim();
+  // Lowercased for the same reason as the customer-facing schemas in
+  // lib/validation/auth.ts — email lookups are case-sensitive by default.
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
   const admin = await prisma.adminUser.findUnique({ where: { email } });

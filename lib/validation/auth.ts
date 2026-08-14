@@ -9,7 +9,14 @@ export const signupSchema = z
   .object({
     name: z.string().trim().min(2, "יש להזין שם מלא"),
     phone: phoneSchema,
-    email: z.email("כתובת אימייל לא תקינה"),
+    // Lowercased so "Foo@Example.com" and "foo@example.com" are treated as
+    // the same address everywhere (signup dedup, login lookup, password
+    // reset) — SQLite's unique index on Customer.email is case-sensitive by
+    // default, so without this a customer could accidentally end up with
+    // two accounts differing only in email case, or get locked out by
+    // typing their own email with different capitalization than they signed
+    // up with.
+    email: z.email("כתובת אימייל לא תקינה").toLowerCase(),
     password: z.string().min(8, "הסיסמה חייבת להכיל לפחות 8 תווים"),
     confirmPassword: z.string(),
   })
@@ -19,12 +26,12 @@ export const signupSchema = z
   });
 
 export const loginSchema = z.object({
-  email: z.email("כתובת אימייל לא תקינה"),
+  email: z.email("כתובת אימייל לא תקינה").toLowerCase(),
   password: z.string().min(1, "יש להזין סיסמה"),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.email("כתובת אימייל לא תקינה"),
+  email: z.email("כתובת אימייל לא תקינה").toLowerCase(),
 });
 
 export const resetPasswordSchema = z

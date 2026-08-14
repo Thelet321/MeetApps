@@ -6,7 +6,10 @@ import { PrismaClient } from "../app/generated/prisma/client";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { hashPassword } from "../lib/auth/password";
 
-const [, , email, password] = process.argv;
+const [, , rawEmail, password] = process.argv;
+// Lowercased so this always matches what the login form's lookup normalizes
+// to — see lib/validation/auth.ts and app/admin/login/actions.ts.
+const email = rawEmail?.trim().toLowerCase();
 
 if (!email || !password) {
   console.error('Usage: npm run create-admin -- "email@example.com" "new-password"');

@@ -10,7 +10,7 @@ const adapter = new PrismaLibSql({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL ?? "admin@example.com";
+  const adminEmail = (process.env.ADMIN_EMAIL ?? "admin@example.com").trim().toLowerCase();
   const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD ?? "change-me-now";
 
   const admin = await prisma.adminUser.upsert({
