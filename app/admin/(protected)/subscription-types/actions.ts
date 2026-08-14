@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdminSession } from "@/lib/auth/session";
-import { subscriptionTypeFormSchema } from "@/lib/validation/admin";
+import { subscriptionTypeFormSchema, subscriptionTypeUpdateFormSchema } from "@/lib/validation/admin";
 import { shekelsToAgorot } from "@/lib/money";
 
 export async function createSubscriptionType(formData: FormData) {
@@ -41,4 +42,31 @@ export async function toggleSubscriptionTypeActive(formData: FormData) {
   revalidatePath("/ceramics");
   revalidatePath("/gel-polish");
   revalidatePath("/cocktails");
+}
+
+export async function updateSubscriptionType(formData: FormData) {
+  await requireAdminSession();
+  const id = String(formData.get("id"));
+  const parsed = subscriptionTypeUpdateFormSchema.parse({
+    name: formData.get("name"),
+    sessionsPerWeek: formData.get("sessionsPerWeek"),
+    durationDays: formData.get("durationDays"),
+    priceShekels: formData.get("priceShekels"),
+  });
+
+  await prisma.subscriptionType.update({
+    where: { id },
+    data: {
+      name: parsed.name,
+      sessionsPerWeek: parsed.sessionsPerWeek,
+      durationDays: parsed.durationDays,
+      priceAgorot: shekelsToAgorot(parsed.priceShekels),
+    },
+  });
+
+  revalidatePath("/admin/subscription-types");
+  revalidatePath("/ceramics");
+  revalidatePath("/gel-polish");
+  revalidatePath("/cocktails");
+  redirect("/admin/subscription-types");
 }

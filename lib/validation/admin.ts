@@ -44,8 +44,26 @@ export const punchCardTypeFormSchema = z.object({
   validityDays: z.coerce.number().int().positive().optional().or(z.literal("").transform(() => undefined)),
 });
 
+// Category is intentionally not editable — existing PunchCards snapshot the
+// category via their PunchCardType relation, matching the same rule for
+// services (see serviceUpdateFormSchema above).
+export const punchCardTypeUpdateFormSchema = z.object({
+  name: z.string().trim().min(2),
+  sessionCount: z.coerce.number().int().positive(),
+  priceShekels: z.coerce.number().positive(),
+  validityDays: z.coerce.number().int().positive().optional().or(z.literal("").transform(() => undefined)),
+});
+
 export const subscriptionTypeFormSchema = z.object({
   category: categorySchema,
+  name: z.string().trim().min(2),
+  sessionsPerWeek: z.coerce.number().int().positive(),
+  durationDays: z.coerce.number().int().positive(),
+  priceShekels: z.coerce.number().positive(),
+});
+
+// Category is intentionally not editable — same rule as services/punch-card-types.
+export const subscriptionTypeUpdateFormSchema = z.object({
   name: z.string().trim().min(2),
   sessionsPerWeek: z.coerce.number().int().positive(),
   durationDays: z.coerce.number().int().positive(),

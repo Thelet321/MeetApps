@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
 import { createSubscriptionType, toggleSubscriptionTypeActive } from "./actions";
@@ -24,17 +25,25 @@ export default async function AdminSubscriptionTypesPage() {
                   {type.sessionsPerWeek}× בשבוע · {type.durationDays} ימים · {formatAgorot(type.priceAgorot)}
                 </p>
               </div>
-              <form action={toggleSubscriptionTypeActive}>
-                <input type="hidden" name="id" value={type.id} />
-                <button
-                  type="submit"
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    type.active ? "bg-green-100 text-green-700" : "bg-zinc-200 text-zinc-600"
-                  }`}
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/subscription-types/${type.id}`}
+                  className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-sm"
                 >
-                  {type.active ? "פעיל" : "מושבת"}
-                </button>
-              </form>
+                  עריכה
+                </Link>
+                <form action={toggleSubscriptionTypeActive}>
+                  <input type="hidden" name="id" value={type.id} />
+                  <button
+                    type="submit"
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      type.active ? "bg-green-100 text-green-700" : "bg-zinc-200 text-zinc-600"
+                    }`}
+                  >
+                    {type.active ? "פעיל" : "מושבת"}
+                  </button>
+                </form>
+              </div>
             </div>
           ))}
           {types.length === 0 && <p className="text-sm text-ink-muted">עדיין אין סוגי מנויים.</p>}

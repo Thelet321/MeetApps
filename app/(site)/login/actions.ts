@@ -31,27 +31,30 @@ export async function signup(_prevState: AuthFormState, formData: FormData): Pro
   }
   const { name, phone, email, password } = parsed.data;
 
+  // Deliberately does NOT auto-claim/merge into an existing phone-matched
+  // record (e.g. a walk-in customer the owner added from /admin) — that used
+  // to be allowed so returning customers could keep their punch-card
+  // history, but it meant anyone who merely knew someone else's phone
+  // number could take over their account. Now any match — with or without a
+  // password already set — blocks the signup outright; a legitimate owner
+  // of that phone/email who can't log in is pointed at contacting the
+  // business directly, where the owner can verify identity herself.
   const existingByEmail = await prisma.customer.findUnique({ where: { email } });
-  if (existingByEmail?.passwordHash) {
-    return { error: "כתובת האימייל הזו כבר רשומה. נסי להתחבר במקום." };
+  if (existingByEmail) {
+    return {
+      error: "כתובת האימייל הזו כבר רשומה במערכת. אם זו כתובת האימייל שלך ואת לא מצליחה להתחבר, נשמח שתפני אלינו ישירות — 0542325818.",
+    };
   }
 
   const existingByPhone = await prisma.customer.findUnique({ where: { phone } });
-  if (existingByPhone?.passwordHash) {
-    return { error: "מספר הטלפון הזה כבר משויך לחשבון קיים." };
-  }
-  if (existingByPhone && existingByEmail && existingByPhone.id !== existingByEmail.id) {
-    return { error: "אירעה בעיה בהתאמת הפרטים. נסי שוב או צרי איתנו קשר." };
+  if (existingByPhone) {
+    return {
+      error: "מספר הטלפון הזה כבר רשום במערכת. אם זה מספר הטלפון שלך ואת לא מצליחה להתחבר, נשמח שתפני אלינו ישירות — 0542325818.",
+    };
   }
 
-  // Prefer claiming a phone-matched record — that's how walk-in customers the
-  // owner adds from /admin (with a punch card, but no online account yet) end
-  // up in the database, and this lets them keep that history once they sign up.
-  const existing = existingByPhone ?? existingByEmail;
   const passwordHash = await hashPassword(password);
-  const customer = existing
-    ? await prisma.customer.update({ where: { id: existing.id }, data: { name, phone, email, passwordHash } })
-    : await prisma.customer.create({ data: { name, phone, email, passwordHash } });
+  const customer = await prisma.customer.create({ data: { name, phone, email, passwordHash } });
 
   const session = await getCustomerSession();
   session.isCustomer = true;

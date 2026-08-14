@@ -141,9 +141,10 @@ model Customer {
   // lib/validation/auth.ts — since email is the login identifier.
   email         String?        @unique
   // Nullable: a customer can still be created without ever signing up
-  // online (e.g. the owner records a walk-in cash sale from /admin). If they
-  // later sign up with the same phone number, that account is "claimed" —
-  // see app/(site)/login/actions.ts — rather than creating a duplicate.
+  // online (e.g. the owner records a walk-in cash sale from /admin). Signing
+  // up online with a phone/email that already exists on such a record is
+  // rejected, not auto-merged — see app/(site)/login/actions.ts — so the
+  // walk-in customer needs to contact the owner directly to link her history.
   passwordHash  String?
   googleId      String?        @unique
   createdAt     DateTime       @default(now())
