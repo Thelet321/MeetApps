@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
+import { categoryHref } from "@/lib/catalog";
 
 export default async function BookingConfirmedPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { bookingId } = await params;
@@ -27,7 +28,7 @@ export default async function BookingConfirmedPage({ params }: { params: Promise
           {booking.paymentMethod === "PUNCH_CARD" ? "שולם באמצעות כרטיסייה" : `שולם: ${formatAgorot(booking.priceChargedAgorot)}`}
         </p>
       </div>
-      <Link href="/ceramics" className="mt-2 text-sm font-semibold text-ceramics-700 underline">
+      <Link href={categoryHref[booking.timeSlot.category]} className="mt-2 text-sm font-semibold text-ceramics-700 underline">
         חזרה לדף הבית
       </Link>
     </div>

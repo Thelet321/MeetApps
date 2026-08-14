@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatHebrewDate } from "@/lib/time";
+import { categoryHref } from "@/lib/catalog";
 
 export default async function SubscriptionConfirmedPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
@@ -21,7 +22,10 @@ export default async function SubscriptionConfirmedPage({ params }: { params: Pr
         <p>{payment.subscription.subscriptionType.sessionsPerWeek}× בשבוע</p>
         <p>בתוקף עד {formatHebrewDate(payment.subscription.endDate)}</p>
       </div>
-      <Link href="/ceramics" className="mt-2 text-sm font-semibold text-ceramics-700 underline">
+      <Link
+        href={categoryHref[payment.subscription.subscriptionType.category]}
+        className="mt-2 text-sm font-semibold text-ceramics-700 underline"
+      >
         חזרה לדף הבית
       </Link>
     </div>

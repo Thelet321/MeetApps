@@ -2,6 +2,19 @@ import { prisma } from "@/lib/db";
 import { activeBookingFilter } from "@/lib/bookings/availability";
 import type { Category } from "@/app/generated/prisma/client";
 
+/** Shared by every "back to home" / category-routing link across the site. */
+export const categoryHref: Record<Category, string> = {
+  CERAMICS: "/ceramics",
+  GEL_POLISH: "/gel-polish",
+  COCKTAILS: "/cocktails",
+};
+
+export const categorySlug: Record<Category, string> = {
+  CERAMICS: "ceramics",
+  GEL_POLISH: "gel-polish",
+  COCKTAILS: "cocktails",
+};
+
 export async function getServices(category: Category) {
   return prisma.service.findMany({
     where: { category, active: true },

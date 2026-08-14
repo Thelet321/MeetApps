@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getServices, getSlotsInRange, getPunchCardTypes, getSubscriptionTypes } from "@/lib/catalog";
+import { getServices, getSlotsInRange, getPunchCardTypes, getSubscriptionTypes, categorySlug, categoryHref } from "@/lib/catalog";
 import { PatternBackground } from "@/components/PatternBackground";
 import { ServiceCard } from "@/components/ServiceCard";
 import { WeekCalendar } from "@/components/WeekCalendar";
@@ -14,8 +14,7 @@ const punchCardButtonTheme: Record<Category, string> = {
   COCKTAILS: "btn-multicolor text-ink",
 };
 
-const categorySlug: Record<Category, string> = { CERAMICS: "ceramics", GEL_POLISH: "gel-polish", COCKTAILS: "cocktails" };
-const basePath: Record<Category, string> = { CERAMICS: "/ceramics", GEL_POLISH: "/gel-polish", COCKTAILS: "/cocktails" };
+const basePath = categoryHref;
 const patternKey: Record<Category, "ceramics" | "gel" | "cocktails"> = {
   CERAMICS: "ceramics",
   GEL_POLISH: "gel",

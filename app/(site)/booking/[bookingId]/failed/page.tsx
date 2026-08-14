@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import type { Category } from "@/app/generated/prisma/client";
-
-const categoryHref: Record<Category, string> = {
-  CERAMICS: "/ceramics",
-  GEL_POLISH: "/gel-polish",
-  COCKTAILS: "/cocktails",
-};
+import { categoryHref } from "@/lib/catalog";
 
 export default async function BookingFailedPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { bookingId } = await params;

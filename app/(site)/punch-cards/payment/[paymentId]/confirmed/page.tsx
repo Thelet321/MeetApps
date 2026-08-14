@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { categoryHref } from "@/lib/catalog";
 
 export default async function PunchCardConfirmedPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
@@ -19,7 +20,10 @@ export default async function PunchCardConfirmedPage({ params }: { params: Promi
         <p className="font-semibold text-ink">{payment.punchCard.punchCardType.name}</p>
         <p>{payment.punchCard.totalSessions} מפגשים זמינים</p>
       </div>
-      <Link href="/ceramics" className="mt-2 text-sm font-semibold text-ceramics-700 underline">
+      <Link
+        href={categoryHref[payment.punchCard.punchCardType.category]}
+        className="mt-2 text-sm font-semibold text-ceramics-700 underline"
+      >
         חזרה לדף הבית
       </Link>
     </div>
