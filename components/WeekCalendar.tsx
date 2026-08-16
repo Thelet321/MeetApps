@@ -11,6 +11,7 @@ import {
   type CalendarDayInfo,
 } from "@/lib/time";
 import type { CalendarSlot } from "@/lib/catalog";
+import { categoryZone, withZoneParam } from "@/lib/zones";
 import type { Category } from "@/app/generated/prisma/client";
 
 const MAX_WEEKS_BACK = 1;
@@ -126,7 +127,7 @@ export function WeekCalendar({
                         </span>
                       ) : isBookable ? (
                         <Link
-                          href={`/book/${slot.id}`}
+                          href={withZoneParam(`/book/${slot.id}`, categoryZone[category])}
                           className={`mt-1.5 block rounded-full px-2 py-1 text-center text-[11px] font-semibold ${bookButtonTheme[category]}`}
                         >
                           הרשמה

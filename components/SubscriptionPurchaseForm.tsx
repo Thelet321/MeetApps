@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatAgorot } from "@/lib/money";
+import { categoryZone, withZoneParam } from "@/lib/zones";
 import type { Category } from "@/app/generated/prisma/client";
 
 interface SubscriptionTypeOption {
@@ -50,7 +51,7 @@ export function SubscriptionPurchaseForm({
         setSubmitting(false);
         return;
       }
-      window.location.href = data.redirectUrl;
+      window.location.href = withZoneParam(data.redirectUrl, categoryZone[category]);
     } catch {
       setError("אירעה שגיאה בחיבור לשרת, נסו שוב");
       setSubmitting(false);

@@ -5,6 +5,7 @@ import { BookingError } from "@/lib/bookings/holds";
 import { getPaymentProvider } from "@/lib/payments";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/errorLog";
 
 const schema = z.object({
   punchCardTypeId: z.string().min(1),
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     if (error instanceof BookingError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
-    console.error(error);
+    await logError("POST /api/punch-cards", error, { customerId, body: parsed.data });
     return NextResponse.json({ error: "שגיאה בעת רכישת הכרטיסייה, נסו שוב" }, { status: 500 });
   }
 }

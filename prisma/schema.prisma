@@ -296,3 +296,19 @@ model Subscription {
 
   @@index([customerId, status])
 }
+
+// Persisted so an unexpected server error (the generic catch-all in the
+// booking/punch-card/subscription API routes) can actually be diagnosed
+// afterward — Vercel's own function logs aren't accessible from here, so
+// without this, "it failed" reports have no way to trace back to a cause.
+model ErrorLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  route     String
+  message   String
+  stack     String?
+  /** JSON string of whatever context the call site had handy (customerId, slotId, request body, etc). */
+  context   String?
+
+  @@index([createdAt])
+}

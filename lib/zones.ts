@@ -62,7 +62,13 @@ export function resolveZone(pathname: string, zoneParam: string | null | undefin
   return zoneFromPathname(pathname) ?? parseZone(zoneParam);
 }
 
-/** Appends the current zone (if any) as a ?zone= param — used by links that navigate to a zone-neutral page like /my-bookings. */
+/**
+ * Appends the current zone (if any) as a zone=... param — used by links that
+ * navigate to a zone-neutral page like /my-bookings or /book/[slotId]. Safe
+ * to call on a URL that already has query params (e.g. a payment redirect
+ * URL with its own successUrl/failUrl/amount) — uses "&" instead of "?" then.
+ */
 export function withZoneParam(href: string, zone: Zone | null): string {
-  return zone ? `${href}?zone=${zone}` : href;
+  if (!zone) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}zone=${zone}`;
 }

@@ -33,7 +33,10 @@ const GROUPS = [
   },
   {
     label: "הגדרות",
-    links: [{ href: "/admin/settings", label: "הגדרות חשבון" }],
+    links: [
+      { href: "/admin/settings", label: "הגדרות חשבון" },
+      { href: "/admin/errors", label: "יומן שגיאות" },
+    ],
   },
 ];
 

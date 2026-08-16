@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatAgorot } from "@/lib/money";
+import { categoryZone, withZoneParam } from "@/lib/zones";
 import type { Category } from "@/app/generated/prisma/client";
 
 interface PunchCardOption {
@@ -75,10 +76,11 @@ export function BookingForm({
         setSubmitting(false);
         return;
       }
+      const zone = categoryZone[category];
       if (data.status === "CONFIRMED") {
-        router.push(`/booking/${data.bookingId}/confirmed`);
+        router.push(withZoneParam(`/booking/${data.bookingId}/confirmed`, zone));
       } else {
-        window.location.href = data.redirectUrl;
+        window.location.href = withZoneParam(data.redirectUrl, zone);
       }
     } catch {
       setError("אירעה שגיאה בחיבור לשרת, נסו שוב");

@@ -4,6 +4,7 @@ import { createBookingHold, BookingError } from "@/lib/bookings/holds";
 import { getPaymentProvider } from "@/lib/payments";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/errorLog";
 
 export async function POST(request: Request) {
   const customerId = await getLoggedInCustomerId();
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
     if (error instanceof BookingError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
-    console.error(error);
+    await logError("POST /api/bookings", error, { customerId, body: parsed.data });
     return NextResponse.json({ error: "שגיאה בעת יצירת ההרשמה, נסו שוב" }, { status: 500 });
   }
 }
