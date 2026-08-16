@@ -1,18 +1,21 @@
 import { PriceTag } from "@/components/PriceTag";
+import type { Category } from "@/app/generated/prisma/client";
 
 export function ServiceCard({
   name,
   description,
   priceAgorot,
   durationMinutes,
+  category,
 }: {
   name: string;
   description: string | null;
   priceAgorot: number;
   durationMinutes: number;
+  category: Category;
 }) {
   return (
-    <div className="rounded-2xl bg-gel-100 p-4">
+    <div className={`rounded-2xl p-4 ${category === "GEL_POLISH" ? "bg-techelet-100" : "bg-gel-100"}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-semibold text-ink">{name}</h3>

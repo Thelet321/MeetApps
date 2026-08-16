@@ -16,9 +16,11 @@ import type { Category } from "@/app/generated/prisma/client";
 const MAX_WEEKS_BACK = 1;
 const MAX_WEEKS_FORWARD = 53;
 
+// Gel-polish gets its own sky-blue ("תכלת") accent instead of the shared
+// rust-red panel color the workshop categories use.
 const dayHeaderTheme: Record<Category, string> = {
   CERAMICS: "bg-gel-100",
-  GEL_POLISH: "bg-gel-100",
+  GEL_POLISH: "bg-techelet-100",
   COCKTAILS: "bg-gel-100",
 };
 

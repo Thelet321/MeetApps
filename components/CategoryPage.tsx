@@ -21,6 +21,14 @@ const patternKey: Record<Category, "ceramics" | "gel" | "cocktails"> = {
   COCKTAILS: "cocktails",
 };
 
+// Gel-polish gets its own sky-blue ("תכלת") accent instead of the shared
+// rust-red panel color the workshop categories use.
+const panelTheme: Record<Category, string> = {
+  CERAMICS: "bg-gel-100",
+  GEL_POLISH: "bg-techelet-100",
+  COCKTAILS: "bg-gel-100",
+};
+
 export async function CategoryPage({ category, weekParam }: { category: Category; weekParam?: string }) {
   const weekStart = parseWeekParam(weekParam);
   const weekDays = getWeekDays(weekStart);
@@ -49,6 +57,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
               description={service.description}
               priceAgorot={service.priceAgorot}
               durationMinutes={service.durationMinutes}
+              category={category}
             />
           ))}
           {services.length === 0 && (
@@ -58,7 +67,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       </section>
 
       {punchCardTypes.length > 0 && (
-        <section className="rounded-2xl bg-gel-100 p-4">
+        <section className={`rounded-2xl p-4 ${panelTheme[category]}`}>
           <h2 className="mb-2 text-lg font-bold text-ink">כרטיסיות</h2>
           <ul className="flex flex-col gap-2">
             {punchCardTypes.map((card) => (
@@ -83,7 +92,7 @@ export async function CategoryPage({ category, weekParam }: { category: Category
       )}
 
       {subscriptionTypes.length > 0 && (
-        <section className="rounded-2xl bg-gel-100 p-4">
+        <section className={`rounded-2xl p-4 ${panelTheme[category]}`}>
           <h2 className="mb-2 text-lg font-bold text-ink">חוגים קבועים</h2>
           <ul className="flex flex-col gap-2">
             {subscriptionTypes.map((sub) => (

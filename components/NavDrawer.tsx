@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { resolveZone, withZoneParam } from "@/lib/zones";
 
-const GEL_POLISH_LINK = { href: "/gel-polish", label: "לק ג'ל", emoji: "💅" };
+const GEL_POLISH_LINK = { href: "/gel-polish", label: "רישום", emoji: "💅" };
 const WORKSHOP_LINKS = [
   { href: "/ceramics", label: "חוג קרמיקה", emoji: "🏺" },
   { href: "/cocktails", label: "סדנאות קוקטיילים", emoji: "🍹" },
@@ -63,13 +63,14 @@ export function NavDrawer({ isLoggedIn }: { isLoggedIn: boolean }) {
             {links.map((link) => {
               const linkPath = link.href.split("?")[0];
               const isActive = pathname?.startsWith(linkPath);
+              const activeColor = zone === "gel-polish" ? "bg-techelet-100" : "bg-ceramics-100";
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold transition-colors ${
-                    isActive ? "bg-ceramics-100 text-ink" : "text-ink-muted hover:bg-zinc-50"
+                    isActive ? `${activeColor} text-ink` : "text-ink-muted hover:bg-zinc-50"
                   }`}
                 >
                   <span className="text-xl">{link.emoji}</span>

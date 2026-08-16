@@ -25,6 +25,11 @@
   --color-gel-600: #8a3021;
   --color-gel-700: #6b2418;
 
+  /* Sky-blue accent (gel-polish only, replacing the shared rust-red panels there — "תכלת") */
+  --color-techelet-100: #cde6f2;
+  --color-techelet-300: #8fc3dc;
+  --color-techelet-700: #2f6a85;
+
   --color-ink: #4a3b31;
   --color-ink-muted: #8a7a6d;
   --color-card: #ffffff;
@@ -53,6 +58,10 @@
   --color-gel-500: var(--color-gel-500);
   --color-gel-600: var(--color-gel-600);
   --color-gel-700: var(--color-gel-700);
+
+  --color-techelet-100: var(--color-techelet-100);
+  --color-techelet-300: var(--color-techelet-300);
+  --color-techelet-700: var(--color-techelet-700);
 
   --color-ink: var(--color-ink);
   --color-ink-muted: var(--color-ink-muted);
