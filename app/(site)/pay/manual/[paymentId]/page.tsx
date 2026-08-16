@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
+import { categoryZone, withZoneParam } from "@/lib/zones";
+import type { Category } from "@/app/generated/prisma/client";
 
 export default async function ManualPaymentPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
@@ -9,16 +11,18 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
     include: {
-      booking: { include: { customer: true, service: true } },
+      booking: { include: { customer: true, service: true, timeSlot: true } },
     },
   });
   if (!payment) notFound();
 
   let customerName: string;
   let description: string;
+  let category: Category | null;
   if (payment.booking) {
     customerName = payment.booking.customer.name;
     description = payment.booking.service.name;
+    category = payment.booking.timeSlot.category;
   } else if (payment.intentCustomerId) {
     const customer = await prisma.customer.findUnique({ where: { id: payment.intentCustomerId } });
     const punchCardType = payment.intentPunchCardTypeId
@@ -29,9 +33,11 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
       : null;
     customerName = customer?.name ?? "";
     description = punchCardType?.name ?? subscriptionType?.name ?? "רכישה";
+    category = punchCardType?.category ?? subscriptionType?.category ?? null;
   } else {
     notFound();
   }
+  const myBookingsHref = withZoneParam("/my-bookings", category ? categoryZone[category] : null);
 
   const bitPhone = process.env.MANUAL_PAYMENT_PHONE ?? "";
 
@@ -58,7 +64,7 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
         </p>
       </div>
 
-      <Link href="/my-bookings" className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink">
+      <Link href={myBookingsHref} className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink">
         ההרשמות שלי
       </Link>
     </div>

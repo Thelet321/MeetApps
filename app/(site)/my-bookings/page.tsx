@@ -33,6 +33,7 @@ export default async function MyBookingsPage({
 }: {
   searchParams: Promise<{ zone?: string }>;
 }) {
+  const bitPhone = process.env.MANUAL_PAYMENT_PHONE ?? "";
   const customerId = await getLoggedInCustomerId();
   if (!customerId) {
     redirect("/login?redirect=/my-bookings");
@@ -108,24 +109,50 @@ export default async function MyBookingsPage({
         ההרשמות שלי{zone && <span className="font-normal text-ink-muted"> · {zoneLabel[zone]}</span>}
       </h1>
 
-      {pendingPurchaseDetails.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
-          <h2 className="mb-2 text-sm font-bold text-ink">רכישות ממתינות לאישור</h2>
-          <div className="flex flex-col gap-2">
-            {pendingPurchaseDetails.map((p) => (
-              <div key={p.paymentId} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
+      <section>
+        <h2 className="mb-3 inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-sm font-bold text-ink">חוגים שנרשמת אליהם</h2>
+        <div className="flex flex-col gap-2">
+          {bookings.map((booking) => (
+            <div key={booking.id} className="rounded-2xl bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium text-ink">{p.name}</p>
-                  <p className="text-xs text-ink-muted">{formatAgorot(p.amountAgorot)}</p>
+                  <p className="font-semibold text-ink">
+                    {booking.service.name}{" "}
+                    <span className="text-xs font-normal text-ink-muted">({categoryLabel[booking.timeSlot.category]})</span>
+                  </p>
+                  <p className="text-sm text-ink-muted">{formatHebrewDate(booking.timeSlot.startAt)}</p>
+                  <p className="text-sm text-ink-muted">
+                    {formatHebrewTime(booking.timeSlot.startAt)}–{formatHebrewTime(booking.timeSlot.endAt)}
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {booking.paymentMethod === "PUNCH_CARD" ? "שולם באמצעות כרטיסייה" : formatAgorot(booking.priceChargedAgorot)}
+                  </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                  ממתין לאישור
-                </span>
+                {booking.status === "PENDING_PAYMENT" ? (
+                  <details className="shrink-0">
+                    <summary
+                      className={`cursor-pointer list-none rounded-full px-3 py-1 text-xs font-semibold ${statusColor[booking.status]}`}
+                    >
+                      {statusLabel[booking.status]}
+                    </summary>
+                    <div className="mt-2 w-48 rounded-lg bg-white p-2 text-right text-xs leading-relaxed text-ink shadow-sm">
+                      יש להעביר בביט למספר <span className="ltr-field font-bold">{bitPhone}</span> את הסכום (
+                      {formatAgorot(booking.priceChargedAgorot)}) ולאחר מכן לחכות לאישור.
+                    </div>
+                  </details>
+                ) : (
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusColor[booking.status]}`}>
+                    {statusLabel[booking.status]}
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </div>
+          ))}
+          {bookings.length === 0 && (
+            <p className="rounded-2xl bg-white/90 p-4 text-center text-sm text-ink-muted">עדיין אין הרשמות לחוגים.</p>
+          )}
+        </div>
+      </section>
 
       {subscriptions.length > 0 && (
         <section className="rounded-2xl bg-white/90 p-4">
@@ -168,36 +195,24 @@ export default async function MyBookingsPage({
         </section>
       )}
 
-      <section>
-        <h2 className="mb-3 inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-sm font-bold text-ink">חוגים שנרשמת אליהם</h2>
-        <div className="flex flex-col gap-2">
-          {bookings.map((booking) => (
-            <div key={booking.id} className="rounded-2xl bg-white p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
+      {pendingPurchaseDetails.length > 0 && (
+        <section className="rounded-2xl bg-white/90 p-4">
+          <h2 className="mb-2 text-sm font-bold text-ink">רכישות ממתינות לאישור</h2>
+          <div className="flex flex-col gap-2">
+            {pendingPurchaseDetails.map((p) => (
+              <div key={p.paymentId} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
                 <div>
-                  <p className="font-semibold text-ink">
-                    {booking.service.name}{" "}
-                    <span className="text-xs font-normal text-ink-muted">({categoryLabel[booking.timeSlot.category]})</span>
-                  </p>
-                  <p className="text-sm text-ink-muted">{formatHebrewDate(booking.timeSlot.startAt)}</p>
-                  <p className="text-sm text-ink-muted">
-                    {formatHebrewTime(booking.timeSlot.startAt)}–{formatHebrewTime(booking.timeSlot.endAt)}
-                  </p>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    {booking.paymentMethod === "PUNCH_CARD" ? "שולם באמצעות כרטיסייה" : formatAgorot(booking.priceChargedAgorot)}
-                  </p>
+                  <p className="font-medium text-ink">{p.name}</p>
+                  <p className="text-xs text-ink-muted">{formatAgorot(p.amountAgorot)}</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${statusColor[booking.status]}`}>
-                  {statusLabel[booking.status]}
+                <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+                  ממתין לאישור
                 </span>
               </div>
-            </div>
-          ))}
-          {bookings.length === 0 && (
-            <p className="rounded-2xl bg-white/90 p-4 text-center text-sm text-ink-muted">עדיין אין הרשמות לחוגים.</p>
-          )}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
