@@ -4,6 +4,7 @@ import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
 import { parseZone, zoneCategories } from "@/lib/zones";
+import { PatternBackground } from "@/components/PatternBackground";
 import type { Category } from "@/app/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -101,6 +102,8 @@ export default async function MyBookingsPage({
 
   return (
     <div className="flex flex-col gap-8 py-4">
+      {/* Matches each zone's own visual language — plain/uniform for gel-polish, the decorative pattern for workshops. */}
+      {zone !== "gel-polish" && <PatternBackground pattern="wavy" />}
       <h1 className="inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">
         ההרשמות שלי{zone && <span className="font-normal text-ink-muted"> · {zoneLabel[zone]}</span>}
       </h1>

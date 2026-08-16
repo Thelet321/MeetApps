@@ -37,7 +37,8 @@ export async function CategoryPage({ category, weekParam }: { category: Category
 
   return (
     <div className="flex flex-col gap-8 py-4">
-      <PatternBackground pattern={patternKey[category]} />
+      {/* Gel-polish deliberately has no tiled pattern — plain beige background, same as the login/registration pages. */}
+      {category !== "GEL_POLISH" && <PatternBackground pattern={patternKey[category]} />}
       <section>
         <h2 className="mb-3 inline-block rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">מחירון</h2>
         <div className="flex flex-col gap-3 rounded-2xl bg-white/70 p-3 backdrop-blur-sm">
