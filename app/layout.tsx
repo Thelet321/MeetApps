@@ -8,7 +8,7 @@ const heebo = Heebo({
 });
 
 export const metadata: Metadata = {
-  title: "MeetApps - הרשמה לחוגים",
+  title: "MeetApps",
   description: "הרשמה וקביעת תור לחוגים - קרמיקה, לק ג'ל וקוקטיילים",
 };
 

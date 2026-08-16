@@ -3,11 +3,13 @@ import { prisma } from "@/lib/db";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
-import { PatternBackground } from "@/components/PatternBackground";
+import { parseZone, zoneCategories } from "@/lib/zones";
+import type { Category } from "@/app/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
 
 const categoryLabel = { CERAMICS: "קרמיקה", GEL_POLISH: "לק ג'ל", COCKTAILS: "קוקטיילים" } as const;
+const zoneLabel = { "gel-polish": "לק ג'ל", workshops: "סדנאות" } as const;
 
 const statusLabel = {
   PENDING_PAYMENT: "ממתין לתשלום",
@@ -25,11 +27,27 @@ const statusColor = {
   FAILED: "bg-red-100 text-red-700",
 } as const;
 
-export default async function MyBookingsPage() {
+export default async function MyBookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ zone?: string }>;
+}) {
   const customerId = await getLoggedInCustomerId();
   if (!customerId) {
     redirect("/login?redirect=/my-bookings");
   }
+
+  // Filters to only the current "world"'s categories when reached from a
+  // zone (the nav link appends ?zone=...) — without this, someone browsing
+  // gel-polish who also has ceramics/cocktails history would see everything
+  // mixed together, breaking the zone separation the moment they open this
+  // page. Falls back to showing everything when there's no zone context
+  // (e.g. a bookmarked link).
+  const { zone: zoneParam } = await searchParams;
+  const zone = parseZone(zoneParam);
+  const categoryFilter: { category: { in: Category[] } } | Record<string, never> = zone
+    ? { category: { in: zoneCategories[zone] } }
+    : {};
 
   const now = new Date();
   await prisma.subscription.updateMany({
@@ -39,16 +57,21 @@ export default async function MyBookingsPage() {
 
   const [bookings, punchCards, subscriptions, pendingPurchases] = await Promise.all([
     prisma.booking.findMany({
-      where: { customerId },
+      where: { customerId, timeSlot: zone ? { category: { in: zoneCategories[zone] } } : {} },
       include: { service: true, timeSlot: true },
       orderBy: { timeSlot: { startAt: "desc" } },
     }),
     prisma.punchCard.findMany({
-      where: { customerId, status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      where: {
+        customerId,
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        punchCardType: categoryFilter,
+      },
       include: { punchCardType: true },
     }),
     prisma.subscription.findMany({
-      where: { customerId, status: "ACTIVE" },
+      where: { customerId, status: "ACTIVE", subscriptionType: categoryFilter },
       include: { subscriptionType: true },
       orderBy: { endDate: "asc" },
     }),
@@ -65,19 +88,22 @@ export default async function MyBookingsPage() {
     }),
   ]);
 
-  const pendingPurchaseDetails = await Promise.all(
-    pendingPurchases.map(async (payment) => {
-      const name = payment.intentPunchCardTypeId
-        ? (await prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } }))?.name
-        : (await prisma.subscriptionType.findUnique({ where: { id: payment.intentSubscriptionTypeId! } }))?.name;
-      return { paymentId: payment.id, name: name ?? "רכישה", amountAgorot: payment.amountAgorot };
-    }),
-  );
+  const pendingPurchaseDetails = (
+    await Promise.all(
+      pendingPurchases.map(async (payment) => {
+        const type = payment.intentPunchCardTypeId
+          ? await prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } })
+          : await prisma.subscriptionType.findUnique({ where: { id: payment.intentSubscriptionTypeId! } });
+        return { paymentId: payment.id, name: type?.name ?? "רכישה", amountAgorot: payment.amountAgorot, category: type?.category };
+      }),
+    )
+  ).filter((p) => !zone || !p.category || zoneCategories[zone].includes(p.category));
 
   return (
     <div className="flex flex-col gap-8 py-4">
-      <PatternBackground pattern="wavy" />
-      <h1 className="inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">ההרשמות שלי</h1>
+      <h1 className="inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">
+        ההרשמות שלי{zone && <span className="font-normal text-ink-muted"> · {zoneLabel[zone]}</span>}
+      </h1>
 
       {pendingPurchaseDetails.length > 0 && (
         <section className="rounded-2xl bg-white/90 p-4">

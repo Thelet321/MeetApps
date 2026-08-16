@@ -20,6 +20,12 @@ export const categoryZone: Record<Category, Zone> = {
   COCKTAILS: "workshops",
 };
 
+/** The inverse of categoryZone — which categories a given zone's view should include. */
+export const zoneCategories: Record<Zone, Category[]> = {
+  "gel-polish": ["GEL_POLISH"],
+  workshops: ["CERAMICS", "COCKTAILS"],
+};
+
 export const zoneHomeHref: Record<Zone, string> = {
   "gel-polish": "/gel-polish",
   workshops: "/ceramics",
@@ -28,14 +34,35 @@ export const zoneHomeHref: Record<Zone, string> = {
 /**
  * Derives the zone from the URL path itself (a segment match, so it also
  * catches /punch-cards/gel-polish, /subscriptions/ceramics, etc.). Returns
- * null for zone-neutral pages (login, my-bookings, payment flows) — those
- * intentionally keep showing every category, since there's no cheap way to
- * know which zone the visitor arrived from once the category drops out of
- * the URL.
+ * null for zone-neutral pages (login, payment flows) — those intentionally
+ * keep showing every category, since there's no cheap way to know which zone
+ * the visitor arrived from once the category drops out of the URL.
  */
 export function zoneFromPathname(pathname: string): Zone | null {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.includes("gel-polish")) return "gel-polish";
   if (segments.includes("ceramics") || segments.includes("cocktails")) return "workshops";
   return null;
+}
+
+/** Validates an arbitrary string (e.g. a ?zone= query param) as a real Zone. */
+export function parseZone(value: string | undefined | null): Zone | null {
+  return value === "gel-polish" || value === "workshops" ? value : null;
+}
+
+/**
+ * Full zone resolution for a page: prefers the URL path (zoneFromPathname),
+ * and falls back to an explicit ?zone= query param for pages like
+ * /my-bookings that don't carry a category in their path — the "ההרשמות
+ * שלי" nav link appends the current zone as ?zone=... precisely so this page
+ * (and its own nav/logo) can stay inside the zone the customer arrived from,
+ * instead of falling back to showing everything.
+ */
+export function resolveZone(pathname: string, zoneParam: string | null | undefined): Zone | null {
+  return zoneFromPathname(pathname) ?? parseZone(zoneParam);
+}
+
+/** Appends the current zone (if any) as a ?zone= param — used by links that navigate to a zone-neutral page like /my-bookings. */
+export function withZoneParam(href: string, zone: Zone | null): string {
+  return zone ? `${href}?zone=${zone}` : href;
 }

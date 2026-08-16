@@ -7,7 +7,7 @@ import { getCustomerSession } from "@/lib/auth/customerSession";
 import { signupSchema, loginSchema } from "@/lib/validation/auth";
 import { getEmailProvider } from "@/lib/email";
 import { signupConfirmationEmail } from "@/lib/email/templates";
-import { zoneFromPathname, zoneHomeHref } from "@/lib/zones";
+import { parseZone, zoneHomeHref } from "@/lib/zones";
 
 export interface AuthFormState {
   error?: string;
@@ -106,7 +106,6 @@ export async function logoutCustomer(formData: FormData) {
   session.destroy();
   // Land back in whichever "world" the customer was browsing — logging out
   // from /gel-polish shouldn't bounce them into the ceramics/cocktails side.
-  const from = String(formData.get("from") || "");
-  const zone = zoneFromPathname(from);
+  const zone = parseZone(String(formData.get("from") || ""));
   redirect(zone ? zoneHomeHref[zone] : "/ceramics");
 }

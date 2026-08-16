@@ -2,27 +2,30 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { zoneFromPathname } from "@/lib/zones";
+import { usePathname, useSearchParams } from "next/navigation";
+import { resolveZone, withZoneParam } from "@/lib/zones";
 
 const GEL_POLISH_LINK = { href: "/gel-polish", label: "לק ג'ל", emoji: "💅" };
 const WORKSHOP_LINKS = [
   { href: "/ceramics", label: "חוג קרמיקה", emoji: "🏺" },
   { href: "/cocktails", label: "סדנאות קוקטיילים", emoji: "🍹" },
 ];
-// Everywhere the current page's zone can't be determined (login, my-bookings,
+// Everywhere the current page's zone can't be determined at all (login,
 // payment flows) — show everything, same as before this site presented as
 // two separate "worlds".
 const ALL_CATEGORY_LINKS = [...WORKSHOP_LINKS, GEL_POLISH_LINK];
 
-const MY_BOOKINGS_LINK = { href: "/my-bookings", label: "ההרשמות שלי", emoji: "📋" };
-
 export function NavDrawer({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const zone = zoneFromPathname(pathname ?? "");
+  const searchParams = useSearchParams();
+  const zone = resolveZone(pathname ?? "", searchParams.get("zone"));
   const categoryLinks = zone === "gel-polish" ? [GEL_POLISH_LINK] : zone === "workshops" ? WORKSHOP_LINKS : ALL_CATEGORY_LINKS;
-  const links = isLoggedIn ? [...categoryLinks, MY_BOOKINGS_LINK] : categoryLinks;
+  // Carries the current zone forward as ?zone=... so /my-bookings (and its
+  // own nav/logo) stays inside the zone the customer arrived from, instead
+  // of falling back to showing everything.
+  const myBookingsLink = { href: withZoneParam("/my-bookings", zone), label: "ההרשמות שלי", emoji: "📋" };
+  const links = isLoggedIn ? [...categoryLinks, myBookingsLink] : categoryLinks;
 
   return (
     <>
@@ -58,7 +61,8 @@ export function NavDrawer({ isLoggedIn }: { isLoggedIn: boolean }) {
               </button>
             </div>
             {links.map((link) => {
-              const isActive = pathname?.startsWith(link.href);
+              const linkPath = link.href.split("?")[0];
+              const isActive = pathname?.startsWith(linkPath);
               return (
                 <Link
                   key={link.href}
