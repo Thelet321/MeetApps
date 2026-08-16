@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { NavDrawer } from "@/components/NavDrawer";
 import { AccountControl } from "@/components/AccountControl";
+import { HeaderLogo } from "@/components/HeaderLogo";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -12,9 +12,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="justify-self-start">
           <NavDrawer isLoggedIn={Boolean(customerId)} />
         </div>
-        <Link href="/ceramics" className="justify-self-center text-xl font-bold text-ink">
-          MeetApps
-        </Link>
+        <HeaderLogo />
         <div className="justify-self-end">
           <AccountControl />
         </div>

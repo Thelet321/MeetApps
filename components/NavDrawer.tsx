@@ -3,19 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { zoneFromPathname } from "@/lib/zones";
 
-const CATEGORY_LINKS = [
-  { href: "/ceramics", label: "עולם הקרמיקה", emoji: "🏺" },
-  { href: "/cocktails", label: "עולם הקוקטיילים", emoji: "🍹" },
-  { href: "/gel-polish", label: "לק ג'ל", emoji: "💅" },
+const GEL_POLISH_LINK = { href: "/gel-polish", label: "לק ג'ל", emoji: "💅" };
+const WORKSHOP_LINKS = [
+  { href: "/ceramics", label: "חוג קרמיקה", emoji: "🏺" },
+  { href: "/cocktails", label: "סדנאות קוקטיילים", emoji: "🍹" },
 ];
+// Everywhere the current page's zone can't be determined (login, my-bookings,
+// payment flows) — show everything, same as before this site presented as
+// two separate "worlds".
+const ALL_CATEGORY_LINKS = [...WORKSHOP_LINKS, GEL_POLISH_LINK];
 
 const MY_BOOKINGS_LINK = { href: "/my-bookings", label: "ההרשמות שלי", emoji: "📋" };
 
 export function NavDrawer({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const links = isLoggedIn ? [...CATEGORY_LINKS, MY_BOOKINGS_LINK] : CATEGORY_LINKS;
+  const zone = zoneFromPathname(pathname ?? "");
+  const categoryLinks = zone === "gel-polish" ? [GEL_POLISH_LINK] : zone === "workshops" ? WORKSHOP_LINKS : ALL_CATEGORY_LINKS;
+  const links = isLoggedIn ? [...categoryLinks, MY_BOOKINGS_LINK] : categoryLinks;
 
   return (
     <>
