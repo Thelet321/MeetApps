@@ -47,6 +47,8 @@ export default async function MyBookingsPage({
   // (e.g. a bookmarked link).
   const { zone: zoneParam } = await searchParams;
   const zone = parseZone(zoneParam);
+  const panelBg = zone === "gel-polish" ? "bg-techelet-100" : "bg-white";
+  const panelBgSoft = zone === "gel-polish" ? "bg-techelet-100/90" : "bg-white/90";
   const categoryFilter: { category: { in: Category[] } } | Record<string, never> = zone
     ? { category: { in: zoneCategories[zone] } }
     : {};
@@ -105,15 +107,15 @@ export default async function MyBookingsPage({
     <div className="flex flex-col gap-8 py-4">
       {/* Matches each zone's own visual language — plain/uniform for gel-polish, the decorative pattern for workshops. */}
       {zone !== "gel-polish" && <PatternBackground pattern="wavy" />}
-      <h1 className="inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-lg font-bold text-ink">
+      <h1 className={`inline-block w-fit rounded-lg ${panelBgSoft} px-3 py-1 text-lg font-bold text-ink`}>
         ההרשמות שלי{zone && <span className="font-normal text-ink-muted"> · {zoneLabel[zone]}</span>}
       </h1>
 
       <section>
-        <h2 className="mb-3 inline-block w-fit rounded-lg bg-white/90 px-3 py-1 text-sm font-bold text-ink">חוגים שנרשמת אליהם</h2>
+        <h2 className={`mb-3 inline-block w-fit rounded-lg ${panelBgSoft} px-3 py-1 text-sm font-bold text-ink`}>חוגים שנרשמת אליהם</h2>
         <div className="flex flex-col gap-2">
           {bookings.map((booking) => (
-            <div key={booking.id} className="rounded-2xl bg-white p-4 shadow-sm">
+            <div key={booking.id} className={`rounded-2xl ${panelBg} p-4 shadow-sm`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-ink">
@@ -149,17 +151,17 @@ export default async function MyBookingsPage({
             </div>
           ))}
           {bookings.length === 0 && (
-            <p className="rounded-2xl bg-white/90 p-4 text-center text-sm text-ink-muted">עדיין אין הרשמות לחוגים.</p>
+            <p className={`rounded-2xl ${panelBgSoft} p-4 text-center text-sm text-ink-muted`}>עדיין אין הרשמות לחוגים.</p>
           )}
         </div>
       </section>
 
       {subscriptions.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
+        <section className={`rounded-2xl ${panelBgSoft} p-4`}>
           <h2 className="mb-2 text-sm font-bold text-ink">החוגים הקבועים שלי</h2>
           <div className="flex flex-col gap-2">
             {subscriptions.map((sub) => (
-              <div key={sub.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
+              <div key={sub.id} className={`flex items-center justify-between gap-3 rounded-xl ${panelBg} p-3`}>
                 <div>
                   <p className="font-medium text-ink">{sub.subscriptionType.name}</p>
                   <p className="text-xs text-ink-muted">
@@ -174,11 +176,11 @@ export default async function MyBookingsPage({
       )}
 
       {punchCards.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
+        <section className={`rounded-2xl ${panelBgSoft} p-4`}>
           <h2 className="mb-2 text-sm font-bold text-ink">הכרטיסיות שלי</h2>
           <div className="flex flex-col gap-2">
             {punchCards.map((card) => (
-              <div key={card.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
+              <div key={card.id} className={`flex items-center justify-between gap-3 rounded-xl ${panelBg} p-3`}>
                 <div>
                   <p className="font-medium text-ink">{card.punchCardType.name}</p>
                   <p className="text-xs text-ink-muted">{categoryLabel[card.punchCardType.category]}</p>
@@ -196,11 +198,11 @@ export default async function MyBookingsPage({
       )}
 
       {pendingPurchaseDetails.length > 0 && (
-        <section className="rounded-2xl bg-white/90 p-4">
+        <section className={`rounded-2xl ${panelBgSoft} p-4`}>
           <h2 className="mb-2 text-sm font-bold text-ink">רכישות ממתינות לאישור</h2>
           <div className="flex flex-col gap-2">
             {pendingPurchaseDetails.map((p) => (
-              <div key={p.paymentId} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3">
+              <div key={p.paymentId} className={`flex items-center justify-between gap-3 rounded-xl ${panelBg} p-3`}>
                 <div>
                   <p className="font-medium text-ink">{p.name}</p>
                   <p className="text-xs text-ink-muted">{formatAgorot(p.amountAgorot)}</p>
