@@ -149,6 +149,19 @@ export function LoginForm({ redirectTarget }: { redirectTarget: string }) {
               className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
             />
           </div>
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input type="checkbox" name="acceptTerms" required className="mt-1" />
+            <span>
+              קראתי ואני מאשר/ת את{" "}
+              <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">
+                התקנון ותנאי השימוש
+              </a>{" "}
+              ואת{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+                מדיניות הפרטיות
+              </a>
+            </span>
+          </label>
           {signupState.error && <p className="text-sm text-red-600">{signupState.error}</p>}
           <button
             type="submit"

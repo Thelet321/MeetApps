@@ -1,6 +1,7 @@
 import { NavDrawer } from "@/components/NavDrawer";
 import { AccountControl } from "@/components/AccountControl";
 import { HeaderLogo } from "@/components/HeaderLogo";
+import { FooterLegalLinks } from "@/components/FooterLegalLinks";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">{children}</main>
       <footer className="px-4 pb-8 text-center text-xs text-ink-muted">
+        <FooterLegalLinks />
         <span className="ltr-field inline-block rounded-lg bg-white/90 px-3 py-1">
           שאלות? נשמח שתפני/תפנה אלינו ישירות — 0542325818
         </span>

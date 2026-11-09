@@ -19,6 +19,8 @@ export const signupSchema = z
     email: z.email("כתובת אימייל לא תקינה").toLowerCase(),
     password: z.string().min(8, "הסיסמה חייבת להכיל לפחות 8 תווים"),
     confirmPassword: z.string(),
+    // The checkbox posts "on" when ticked and nothing at all when not.
+    acceptTerms: z.literal("on", { error: "יש לאשר את התקנון ומדיניות הפרטיות כדי להירשם" }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "הסיסמאות אינן תואמות",

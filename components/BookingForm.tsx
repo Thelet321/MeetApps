@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatAgorot } from "@/lib/money";
 import { categoryZone, withZoneParam } from "@/lib/zones";
+import { TermsNotice } from "@/components/TermsNotice";
 import type { Category } from "@/app/generated/prisma/client";
 
 interface PunchCardOption {
@@ -172,6 +173,7 @@ export function BookingForm({
       >
         {submitting ? "שולח…" : selectedPunchCardId ? "אישור הרשמה" : "המשך לתשלום"}
       </button>
+      <TermsNotice category={category} />
     </form>
   );
 }

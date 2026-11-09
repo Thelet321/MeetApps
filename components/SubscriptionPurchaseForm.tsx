@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatAgorot } from "@/lib/money";
 import { categoryZone, withZoneParam } from "@/lib/zones";
+import { TermsNotice } from "@/components/TermsNotice";
 import type { Category } from "@/app/generated/prisma/client";
 
 interface SubscriptionTypeOption {
@@ -109,6 +110,7 @@ export function SubscriptionPurchaseForm({
       >
         {submitting ? "שולח…" : "המשך לתשלום"}
       </button>
+      <TermsNotice category={category} />
     </form>
   );
 }
