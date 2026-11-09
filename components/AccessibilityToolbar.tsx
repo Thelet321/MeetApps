@@ -78,17 +78,16 @@ export function AccessibilityToolbar() {
     }`;
 
   return (
-    <div className="fixed bottom-24 left-4 z-50">
+    <div className="fixed bottom-10 left-4 z-50">
       <button
         type="button"
         onClick={toggleOpen}
         aria-expanded={open}
         aria-controls="a11y-panel"
         aria-label="תפריט נגישות"
-        className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#1d4ed8] px-4 text-sm font-bold text-white shadow-lg"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1d4ed8]/75 text-white shadow-lg backdrop-blur-sm"
       >
-        <span aria-hidden="true" className="text-xl">♿</span>
-        <span>נגישות</span>
+        <span aria-hidden="true" className="text-2xl">♿</span>
       </button>
       {open && (
         <div
