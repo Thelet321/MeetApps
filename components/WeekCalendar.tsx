@@ -95,7 +95,12 @@ export function WeekCalendar({
         )}
       </div>
 
-      <div className="flex snap-x gap-2 overflow-x-auto pb-2">
+      <div
+        className="flex snap-x gap-2 overflow-x-auto pb-2"
+        role="region"
+        aria-label="לוח זמנים שבועי"
+        tabIndex={0}
+      >
         {weekDays.map((day) => {
           const daySlots = slotsByDay.get(dayKey(day)) ?? [];
           return (
