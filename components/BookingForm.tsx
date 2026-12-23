@@ -26,12 +26,14 @@ export function BookingForm({
   serviceName,
   priceAgorot,
   punchCards,
+  showCoupon = false,
 }: {
   slotId: string;
   category: Category;
   serviceName: string;
   priceAgorot: number;
   punchCards: PunchCardOption[];
+  showCoupon?: boolean;
 }) {
   const router = useRouter();
   const [couponCode, setCouponCode] = useState("");
@@ -126,7 +128,7 @@ export function BookingForm({
         </div>
       )}
 
-      {!selectedPunchCardId && (
+      {showCoupon && !selectedPunchCardId && (
         <div>
           <label className="mb-1 block text-sm font-medium text-ink" htmlFor="coupon">
             קוד קופון (לא חובה)

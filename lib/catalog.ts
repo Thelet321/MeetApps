@@ -2,6 +2,11 @@ import { prisma } from "@/lib/db";
 import { activeBookingFilter } from "@/lib/bookings/availability";
 import type { Category } from "@/app/generated/prisma/client";
 
+/** The coupon field at checkout is only shown while at least one active coupon exists. */
+export async function hasActiveCoupons(): Promise<boolean> {
+  return (await prisma.coupon.count({ where: { active: true } })) > 0;
+}
+
 /** Shared by every "back to home" / category-routing link across the site. */
 export const categoryHref: Record<Category, string> = {
   CERAMICS: "/ceramics",

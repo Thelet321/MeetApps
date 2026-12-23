@@ -24,10 +24,12 @@ export function SubscriptionPurchaseForm({
   category,
   subscriptionTypes,
   initialTypeId,
+  showCoupon = false,
 }: {
   category: Category;
   subscriptionTypes: SubscriptionTypeOption[];
   initialTypeId?: string;
+  showCoupon?: boolean;
 }) {
   const [subscriptionTypeId, setSubscriptionTypeId] = useState(initialTypeId ?? subscriptionTypes[0]?.id ?? "");
   const [couponCode, setCouponCode] = useState("");
@@ -84,17 +86,19 @@ export function SubscriptionPurchaseForm({
         )}
       </div>
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-ink" htmlFor="coupon">
-          קוד קופון (לא חובה)
-        </label>
-        <input
-          id="coupon"
-          value={couponCode}
-          onChange={(e) => setCouponCode(e.target.value)}
-          className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
-        />
-      </div>
+      {showCoupon && (
+        <div>
+          <label className="mb-1 block text-sm font-medium text-ink" htmlFor="coupon">
+            קוד קופון (לא חובה)
+          </label>
+          <input
+            id="coupon"
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value)}
+            className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
+          />
+        </div>
+      )}
 
       <div className="flex items-center justify-between rounded-xl bg-zinc-50 p-3">
         <span className="text-sm text-ink-muted">לתשלום</span>

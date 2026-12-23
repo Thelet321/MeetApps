@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getSubscriptionTypes } from "@/lib/catalog";
+import { getSubscriptionTypes, hasActiveCoupons } from "@/lib/catalog";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { SubscriptionPurchaseForm } from "@/components/SubscriptionPurchaseForm";
 import type { Category } from "@/app/generated/prisma/client";
@@ -33,7 +33,12 @@ export default async function SubscriptionCategoryPage({
   return (
     <div className="py-4">
       <h1 className="mb-4 text-lg font-bold text-ink">רכישת מנוי</h1>
-      <SubscriptionPurchaseForm category={category} subscriptionTypes={subscriptionTypes} initialTypeId={type} />
+      <SubscriptionPurchaseForm
+        category={category}
+        subscriptionTypes={subscriptionTypes}
+        initialTypeId={type}
+        showCoupon={await hasActiveCoupons()}
+      />
     </div>
   );
 }

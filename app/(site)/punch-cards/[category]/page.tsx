@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getPunchCardTypes } from "@/lib/catalog";
+import { getPunchCardTypes, hasActiveCoupons } from "@/lib/catalog";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { PunchCardPurchaseForm } from "@/components/PunchCardPurchaseForm";
 import type { Category } from "@/app/generated/prisma/client";
@@ -33,7 +33,12 @@ export default async function PunchCardCategoryPage({
   return (
     <div className="py-4">
       <h1 className="mb-4 text-lg font-bold text-ink">רכישת כרטיסייה</h1>
-      <PunchCardPurchaseForm category={category} punchCardTypes={punchCardTypes} initialTypeId={type} />
+      <PunchCardPurchaseForm
+        category={category}
+        punchCardTypes={punchCardTypes}
+        initialTypeId={type}
+        showCoupon={await hasActiveCoupons()}
+      />
     </div>
   );
 }

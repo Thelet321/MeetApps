@@ -4,6 +4,7 @@ import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { formatAgorot } from "@/lib/money";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { BookingForm } from "@/components/BookingForm";
+import { hasActiveCoupons } from "@/lib/catalog";
 
 export default async function BookSlotPage({ params }: { params: Promise<{ slotId: string }> }) {
   const { slotId } = await params;
@@ -38,6 +39,7 @@ export default async function BookSlotPage({ params }: { params: Promise<{ slotI
         <p className="mt-1 font-bold text-ink">{formatAgorot(slot.service.priceAgorot)}</p>
       </div>
       <BookingForm
+        showCoupon={await hasActiveCoupons()}
         slotId={slot.id}
         category={slot.category}
         serviceName={slot.service.name}
