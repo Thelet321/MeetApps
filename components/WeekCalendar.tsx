@@ -119,16 +119,26 @@ export function WeekCalendar({
                   return (
                     <div
                       key={slot.id}
-                      className={`rounded-xl p-2 text-xs shadow-sm ${slot.myBookingId ? "bg-green-50 ring-1 ring-green-300" : "bg-white"}`}
+                      className={`rounded-xl p-2 text-xs shadow-sm ${
+                        slot.myBookingStatus === "CONFIRMED"
+                          ? "bg-green-50 ring-1 ring-green-300"
+                          : slot.myBookingStatus === "PENDING_PAYMENT"
+                            ? "bg-amber-50 ring-1 ring-amber-300"
+                            : "bg-white"
+                      }`}
                     >
                       <p className="font-semibold text-ink">{formatHebrewTime(slot.startAt)}</p>
                       <p className="mt-0.5 text-ink-muted">{slot.service.name}</p>
                       <p className="mt-0.5 text-ink-muted">
                         {slot.capacity - slot.availableSeats}/{slot.capacity}
                       </p>
-                      {slot.myBookingId ? (
+                      {slot.myBookingStatus === "CONFIRMED" ? (
                         <span className="mt-1.5 block rounded-full bg-green-100 px-2 py-1 text-center text-[11px] font-semibold text-green-700">
                           ✓ נרשמת
+                        </span>
+                      ) : slot.myBookingStatus === "PENDING_PAYMENT" ? (
+                        <span className="mt-1.5 block rounded-full bg-amber-100 px-2 py-1 text-center text-[11px] font-semibold text-amber-800">
+                          נרשמת · ממתין לתשלום
                         </span>
                       ) : isBookable ? (
                         <Link

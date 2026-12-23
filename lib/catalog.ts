@@ -35,9 +35,19 @@ export interface CalendarSlot {
   capacity: number;
   availableSeats: number;
   isPast: boolean;
-  /** Set when the viewer passed to getSlotsInRange has a confirmed booking on this slot. */
+  /** Set when the viewer passed to getSlotsInRange already has an active (confirmed or awaiting-payment) booking on this slot. */
   myBookingId?: string;
+  myBookingStatus?: "CONFIRMED" | "PENDING_PAYMENT";
   service: { id: string; name: string; priceAgorot: number; durationMinutes: number };
+}
+
+function myBookingFields(
+  activeBookings: { id: string; customerId: string; status: string }[],
+  viewerCustomerId?: string,
+): Pick<CalendarSlot, "myBookingId" | "myBookingStatus"> {
+  const mine = viewerCustomerId ? activeBookings.find((b) => b.customerId === viewerCustomerId) : undefined;
+  if (!mine) return {};
+  return { myBookingId: mine.id, myBookingStatus: mine.status === "CONFIRMED" ? "CONFIRMED" : "PENDING_PAYMENT" };
 }
 
 /** Slots for one week of the browse calendar — see components/WeekCalendar.tsx. */
@@ -65,9 +75,7 @@ export async function getSlotsInRange(
     capacity: slot.capacity,
     availableSeats: Math.max(0, slot.capacity - slot.bookings.length),
     isPast: slot.startAt < now,
-    myBookingId: viewerCustomerId
-      ? slot.bookings.find((b) => b.customerId === viewerCustomerId && b.status === "CONFIRMED")?.id
-      : undefined,
+    ...myBookingFields(slot.bookings, viewerCustomerId),
     service: {
       id: slot.service.id,
       name: slot.service.name,

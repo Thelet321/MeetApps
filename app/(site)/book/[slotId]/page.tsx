@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
@@ -5,6 +6,8 @@ import { formatAgorot } from "@/lib/money";
 import { getLoggedInCustomerId } from "@/lib/auth/customerSession";
 import { BookingForm } from "@/components/BookingForm";
 import { hasActiveCoupons } from "@/lib/catalog";
+import { activeBookingFilter } from "@/lib/bookings/availability";
+import { categoryZone, withZoneParam } from "@/lib/zones";
 
 export default async function BookSlotPage({ params }: { params: Promise<{ slotId: string }> }) {
   const { slotId } = await params;
@@ -16,6 +19,30 @@ export default async function BookSlotPage({ params }: { params: Promise<{ slotI
 
   const slot = await prisma.timeSlot.findUnique({ where: { id: slotId }, include: { service: true } });
   if (!slot || slot.status !== "OPEN") notFound();
+
+  const existingBooking = await prisma.booking.findFirst({
+    where: { timeSlotId: slot.id, customerId, ...activeBookingFilter() },
+    select: { status: true },
+  });
+  if (existingBooking) {
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-6 text-center shadow-sm">
+        <p className="font-semibold text-ink">{slot.service.name}</p>
+        <p className="text-sm text-ink-muted">
+          {formatHebrewDate(slot.startAt)} · {formatHebrewTime(slot.startAt)}
+        </p>
+        <p className="font-bold text-ink">
+          {existingBooking.status === "CONFIRMED" ? "כבר נרשמת למועד הזה ✓" : "כבר נרשמת למועד הזה — ההרשמה ממתינה לתשלום"}
+        </p>
+        <Link
+          href={withZoneParam("/my-bookings", categoryZone[slot.category])}
+          className="btn-multicolor rounded-full px-6 py-3 font-semibold text-ink"
+        >
+          ההרשמות שלי
+        </Link>
+      </div>
+    );
+  }
 
   const punchCards = await prisma.punchCard.findMany({
     where: {

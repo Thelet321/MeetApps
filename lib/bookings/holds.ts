@@ -57,6 +57,21 @@ export async function createBookingHold(input: CreateBookingInput): Promise<Crea
     if (slot.bookings.length >= slot.capacity) throw new BookingError("אין מקומות פנויים במועד זה");
     if (!slot.service.active) throw new BookingError("השירות עבור מועד זה אינו זמין");
 
+    // One booking per customer per slot. activeBookingFilter is the same
+    // definition of "occupied" used for seat counting, so an expired unpaid
+    // hold doesn't block a fresh attempt.
+    const existing = await tx.booking.findFirst({
+      where: { timeSlotId: slot.id, customerId: input.customerId, ...activeBookingFilter(now) },
+      select: { status: true },
+    });
+    if (existing) {
+      throw new BookingError(
+        existing.status === "CONFIRMED"
+          ? "כבר נרשמת למועד הזה"
+          : 'כבר נרשמת למועד הזה וההרשמה ממתינה לתשלום — אפשר לראות אותה ב"ההרשמות שלי"',
+      );
+    }
+
     const service = slot.service;
 
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: input.customerId } });

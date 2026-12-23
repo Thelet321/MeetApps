@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatAgorot } from "@/lib/money";
+import { formatHebrewDate, formatHebrewTime } from "@/lib/time";
 import { categoryZone, withZoneParam } from "@/lib/zones";
 import type { Category } from "@/app/generated/prisma/client";
 
@@ -11,27 +12,26 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
     include: {
-      booking: { include: { customer: true, service: true, timeSlot: true } },
+      booking: { include: { service: true, timeSlot: true } },
     },
   });
   if (!payment) notFound();
 
-  let customerName: string;
   let description: string;
+  let when: string | null = null;
   let category: Category | null;
   if (payment.booking) {
-    customerName = payment.booking.customer.name;
     description = payment.booking.service.name;
+    const { startAt, endAt } = payment.booking.timeSlot;
+    when = `${formatHebrewDate(startAt)} · ${formatHebrewTime(startAt)}–${formatHebrewTime(endAt)}`;
     category = payment.booking.timeSlot.category;
   } else if (payment.intentCustomerId) {
-    const customer = await prisma.customer.findUnique({ where: { id: payment.intentCustomerId } });
     const punchCardType = payment.intentPunchCardTypeId
       ? await prisma.punchCardType.findUnique({ where: { id: payment.intentPunchCardTypeId } })
       : null;
     const subscriptionType = payment.intentSubscriptionTypeId
       ? await prisma.subscriptionType.findUnique({ where: { id: payment.intentSubscriptionTypeId } })
       : null;
-    customerName = customer?.name ?? "";
     description = punchCardType?.name ?? subscriptionType?.name ?? "רכישה";
     category = punchCardType?.category ?? subscriptionType?.category ?? null;
   } else {
@@ -47,7 +47,10 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
     <div className="flex flex-col items-center gap-5 rounded-2xl bg-white p-6 text-center shadow-sm">
       <span className="text-4xl">📱</span>
       <h1 className="text-lg font-bold text-ink">ההרשמה נקלטה!</h1>
-      <p className="text-ink-muted">{description}</p>
+      <div className="text-ink-muted">
+        <p className="font-semibold text-ink">{description}</p>
+        {when && <p>{when}</p>}
+      </div>
       <p className="text-2xl font-bold text-ink">{formatAgorot(payment.amountAgorot)}</p>
 
       <div className="w-full rounded-xl bg-ceramics-50 p-4 text-right">
@@ -58,8 +61,7 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
             <span className="ltr-field font-bold">{bitPhone}</span>
           </li>
           <li>
-            שלחי בוואטסאפ לאותו מספר צילום מסך של ההעברה, וציני את השם:{" "}
-            <span className="font-bold">{customerName}</span>
+            שלחי בוואטסאפ לאותו מספר צילום מסך של ההעברה, וציני את שמך המלא
             {whatsappHref && (
               <>
                 {" "}
