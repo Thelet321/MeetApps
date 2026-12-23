@@ -17,4 +17,4 @@ export const BUSINESS = {
   address: "",
 } as const;
 
-export const LEGAL_LAST_UPDATED = "9.11.2026";
+export const LEGAL_LAST_UPDATED = "23.12.2026";
