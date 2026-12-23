@@ -58,7 +58,20 @@ export default async function AdminSlotsPage() {
               </option>
             ))}
           </select>
-          <input name="capacity" type="number" min="1" defaultValue={4} required className="ltr-field rounded-xl border border-zinc-200 p-2.5" />
+          <div>
+            <label className="mb-1 block text-xs text-ink-muted" htmlFor="capacity">
+              מספר משתתפים מקסימלי
+            </label>
+            <input
+              id="capacity"
+              name="capacity"
+              type="number"
+              min="1"
+              defaultValue={4}
+              required
+              className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
+            />
+          </div>
           <div>
             <label className="mb-1 block text-xs text-ink-muted" htmlFor="repeatWeeks">
               חזרה על פני כמה שבועות
@@ -73,8 +86,18 @@ export default async function AdminSlotsPage() {
               className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5"
             />
           </div>
-          <input name="date" type="date" required className="ltr-field rounded-xl border border-zinc-200 p-2.5" />
-          <input name="startTime" type="time" required className="ltr-field rounded-xl border border-zinc-200 p-2.5" />
+          <div>
+            <label className="mb-1 block text-xs text-ink-muted" htmlFor="date">
+              תאריך
+            </label>
+            <input id="date" name="date" type="date" required className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-ink-muted" htmlFor="startTime">
+              שעת התחלה
+            </label>
+            <input id="startTime" name="startTime" type="time" required className="ltr-field w-full rounded-xl border border-zinc-200 p-2.5" />
+          </div>
           <button type="submit" className="rounded-full bg-ceramics-400 px-6 py-2.5 font-semibold text-ink sm:col-span-2">
             הוספה
           </button>
