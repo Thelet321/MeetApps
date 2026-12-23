@@ -13,7 +13,8 @@ export default async function AdminErrorsPage() {
     <section className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="mb-1 font-bold text-ink">יומן שגיאות ({logs.length})</h2>
       <p className="mb-4 text-xs text-ink-muted">
-        שגיאות לא-צפויות שקרו באתר (למשל בזמן הרשמה או רכישה) — נשמרות כאן כדי שאפשר יהיה לאבחן מה השתבש.
+        שגיאות לא-צפויות שקרו באתר (למשל בזמן הרשמה, רכישה או הוספת שירות) — נשמרות כאן כדי שאפשר יהיה לאבחן מה השתבש.
+        שגיאות ישנות מ-7 ימים נמחקות אוטומטית פעם בשבוע.
       </p>
       <div className="flex flex-col gap-3">
         {logs.map((log) => (
