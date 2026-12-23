@@ -40,6 +40,8 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
   const myBookingsHref = withZoneParam("/my-bookings", category ? categoryZone[category] : null);
 
   const bitPhone = process.env.MANUAL_PAYMENT_PHONE ?? "";
+  // Israeli local format (05x…) -> international digits for a wa.me link.
+  const whatsappHref = /^0\d{8,9}$/.test(bitPhone) ? `https://wa.me/972${bitPhone.slice(1)}` : null;
 
   return (
     <div className="flex flex-col items-center gap-5 rounded-2xl bg-white p-6 text-center shadow-sm">
@@ -56,7 +58,17 @@ export default async function ManualPaymentPage({ params }: { params: Promise<{ 
             <span className="ltr-field font-bold">{bitPhone}</span>
           </li>
           <li>
-            שלחי הודעה לאותו מספר עם השם: <span className="font-bold">{customerName}</span>
+            שלחי בוואטסאפ לאותו מספר צילום מסך של ההעברה, וציני את השם:{" "}
+            <span className="font-bold">{customerName}</span>
+            {whatsappHref && (
+              <>
+                {" "}
+                (<a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="underline">
+                  פתיחת וואטסאפ
+                </a>
+                )
+              </>
+            )}
           </li>
         </ol>
         <p className="mt-3 text-xs text-ink-muted">
